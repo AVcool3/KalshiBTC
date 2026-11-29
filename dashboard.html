@@ -5,8 +5,12 @@
   - Built with React 18 (UMD builds from CDN) + Babel standalone so JSX works
     directly in the browser with no build step. Open this file, read the JSX,
     change it, refresh: that's the whole workflow.
-  - All 26 backtest results are embedded in the DATA array below (snapshot of
-    RESULTS.md as of 2026-10-13). To refresh after new daily runs, update DATA.
+  - Every backtest result is embedded in the DATA array below. That block is
+    GENERATED: run `node backtest/build-dashboard.js` after each daily run and it
+    rewrites DATA from RESULTS.md, re-runs each strategy on five BTC eras, and
+    adds the luck check. The text shown per strategy lives in
+    dashboard-notes.json (edit there). Everything else in this file is plain
+    React you can change by hand.
   - Charts are hand-drawn SVG/CSS so you can see exactly how they work; no
     charting library to learn.
 ============================================================================ -->
@@ -92,6 +96,29 @@
   .barrow .val { font: 600 12px/1 var(--font-head); font-variant-numeric: tabular-nums; }
   .barrow:hover .name { color: var(--ink); }
 
+  .gapnote { text-align: center; font-size: 11px; color: var(--ink-3); padding: 2px 0; }
+  button.more {
+    margin-top: 10px; background: none; color: var(--accent); border: 1px solid var(--line);
+    border-radius: 6px; padding: 5px 12px; font: 600 12px var(--font-head); cursor: pointer;
+  }
+  button.more:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  /* ---- five-era grid and luck bars ---- */
+  .erarow { display: grid; grid-template-columns: minmax(120px, 210px) repeat(5, minmax(54px, 1fr)) 44px; gap: 4px; align-items: center; font-size: 12px; min-width: 520px; }
+  .erarow.head { font: 600 10.5px var(--font-head); text-transform: uppercase; letter-spacing: 0.05em; color: var(--ink-3); }
+  .erarow .nm { color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .erarow .cell { text-align: right; font-variant-numeric: tabular-nums; padding: 2px 6px; border-radius: 4px; }
+  .erarow .cell.pos { background: var(--pos-soft); color: var(--pos); }
+  .erarow .cell.neg { background: var(--neg-soft); color: var(--neg); }
+  .erarow.hold .cell { color: var(--ink-3); }
+  .erarow .cnt { text-align: right; font: 600 12px var(--font-head); font-variant-numeric: tabular-nums; }
+  .luckrow { display: grid; grid-template-columns: minmax(110px, 200px) 1fr 44px; align-items: center; gap: 8px; font-size: 12px; min-width: 0; }
+  .luckrow .nm { color: var(--ink-2); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .luckrow .ltrack { position: relative; height: 12px; background: var(--line); border-radius: 3px; }
+  .luckrow .lfill { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+  .luckrow .p95 { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink-2); }
+  .luckrow .lv { font: 600 12px var(--font-head); font-variant-numeric: tabular-nums; }
+
   /* ---- scatter ---- */
   .scatterwrap { position: relative; }
   .scatterwrap svg { width: 100%; height: auto; display: block; }
@@ -124,7 +151,6 @@
   td .chip.pos { background: var(--pos-soft); color: var(--pos); }
   td .chip.neg { background: var(--neg-soft); color: var(--neg); }
   td.idea { color: var(--ink-2); min-width: 260px; max-width: 420px; }
-  tr.champ td.strat { color: var(--gold); font-weight: 600; }
 
   /* ---- lessons footer ---- */
   .lessons { margin-block: 18px 24px; }
@@ -151,44 +177,116 @@
 const { useState, useMemo } = React;
 
 /* ============================================================================
-   DATA - one row per strategy, copied from RESULTS.md (as of 2026-10-13).
-   ret / bh / dd / win are percentages. Each strategy is compared against
-   buy & hold over ITS OWN backtest window (the data refreshes daily, so the
-   benchmark differs slightly between rows - that's why bh varies).
-   To add a new day's result: append an object here, nothing else to touch.
+   DATA - one row per strategy (generated block, see the note at the top).
+   Fields per row:
+     ret / bh / dd / win / trades  the scoreboard numbers from RESULTS.md, on the
+                                   strategy's own 2-year window (bh = buy & hold
+                                   over that same window, so it varies by row)
+     eras / ebh / edd              total return, buy & hold return and max drawdown
+                                   on five fixed BTC eras (ERA_NAMES, same order)
+     up / down / luck              luck check: share of buy & hold's growth kept in
+                                   rising markets, share of its losses taken in
+                                   falling ones, and the percent of random "dice"
+                                   breakers this rule's (up - down) beat
+     mark                          "champ" = original champion, "lead" = the
+                                   drawdown-breaker family highlighted in accent
 ============================================================================ */
+// <DATA:BEGIN> generated by backtest/build-dashboard.js - edit dashboard-notes.json, not this block
+const AS_OF = "2026-11-29";
+const ERA_NAMES = ["2015-16","2017-19","2020-22","2023-24","Last 2y"];
+const LUCK_INFO = {"assetEras":"asset-eras: 115 (42 rising, 73 falling); controls: 180 random breakers","median":-0.17,"p90":0.21,"p95":0.31,"p99":0.49,"coins":36};
 const DATA = [
-  { date: "09-17", name: "SMA Crossover 10/30",        family: "trend",     ret:   2.88, bh: 23.77, trades:  15, win:  33, dd: -42.31, idea: "Buy when the 10-day average crosses above the 30-day, sell when it crosses back below." },
-  { date: "09-19", name: "RSI Mean Reversion 30/55",   family: "mean-rev",  ret:   1.53, bh: 28.11, trades:  16, win:  81, dd: -40.42, idea: "Buy panic dips (RSI < 30), sell the recovery (RSI > 55)." },
-  { date: "09-20", name: "Donchian Breakout 20/10",    family: "breakout",  ret:  40.50, bh: 27.14, trades:  14, win:  43, dd: -26.46, idea: "Turtle momentum: buy a 20-day-high close, sell a 10-day-low close. Later shown to be parameter luck." },
-  { date: "09-21", name: "Volume Surge 1.5x/20",       family: "volume",    ret: -12.28, bh: 34.21, trades:  24, win:  33, dd: -49.22, idea: "Buy up-days on 1.5x average volume, sell down-days on surging volume. Volume spikes mark tops as often as starts." },
-  { date: "09-21", name: "Vol Regime Hybrid",          family: "combo",     ret:  -4.36, bh: 34.21, trades:  15, win:  20, dd: -23.93, idea: "Quiet market: buy RSI dips. Loud market: Donchian breakouts. Four documented iterations; dip-buying never added value." },
-  { date: "09-22", name: "Squeeze Breakout",           family: "vol",       ret: -12.66, bh: 36.09, trades:   4, win:   0, dd: -17.30, idea: "Only buy breakouts erupting from low-volatility squeezes. Too picky: 4 signals in 2 years, all fakeouts." },
-  { date: "09-23", name: "Absolute Momentum 90d",      family: "momentum",  ret:  -3.77, bh: 32.94, trades:   5, win:  40, dd: -29.73, idea: "Hold while price is above its level 90 days ago. Too slow for V-shaped corrections: sold bottoms, re-bought higher." },
-  { date: "09-24", name: "Weekday Hold Mon-Fri",       family: "calendar",  ret: -73.53, bh: 32.67, trades: 103, win:  54, dd: -81.36, idea: "Hold Mon-Fri, cash on weekends. Won 54% of weeks and still got wiped out by fees on 103 trades." },
-  { date: "09-25", name: "Donchian Breakout 55/20",    family: "breakout",  ret: -29.49, bh: 29.71, trades:   9, win:  44, dd: -41.36, idea: "Same turtle idea, slower windows. The 70-point swing vs 20/10 proved the champion's edge was parameter luck." },
-  { date: "09-26", name: "Donchian Ensemble 5x",       family: "breakout",  ret:   7.75, bh: 27.64, trades:  15, win:  33, dd: -33.24, idea: "Five Donchian systems vote. Averaging the parameter neighborhood: positive but far below holding." },
-  { date: "09-27", name: "Walk-Forward Donchian",      family: "breakout",  ret:  -5.68, bh: 28.63, trades:  11, win:  36, dd: -26.46, idea: "Every 30 days adopt the recently-best Donchian pair. Recent winners did not stay winners." },
-  { date: "09-29", name: "Trend Committee 2-of-3",     family: "combo",     ret:  -8.60, bh: 33.21, trades:  12, win:  42, dd: -26.41, idea: "SMA, Donchian and momentum vote. All three are trend followers, so they got fooled together." },
-  { date: "09-30", name: "Circuit Breaker Hold",       family: "breaker",   ret:  55.32, bh: 40.49, trades:   9, win:  44, dd: -35.15, idea: "Long by default; sell after a -5% day, sit out 10 days, buy back. Parameter-robust and validated on 2020-2022 (+486% vs +131%).", champ: true },
-  { date: "10-01", name: "Breaker + Rebound Re-entry", family: "breaker",   ret:  39.52, bh: 37.65, trades:  10, win:  40, dd: -39.92, idea: "Champion plus early re-entry on a +5% day. Dead-cat bounces made it worse than the plain breaker." },
-  { date: "10-02", name: "Red Streak Reversal 4/2",    family: "mean-rev",  ret:   9.88, bh: 42.64, trades:  23, win:  78, dd: -24.37, idea: "Buy the 4th straight red day, sell after 2 green days. Real bounce signal, eaten by fees and missed rallies." },
-  { date: "10-03", name: "Chandelier Exit 3xATR",      family: "trend",     ret:  25.41, bh: 36.63, trades:  10, win:  40, dd: -33.88, idea: "Volatility-scaled trailing stop. Common exits bleed; the breaker's rare exits preserve." },
-  { date: "10-04", name: "Drawdown Bargain 25/5",      family: "mean-rev",  ret:  19.66, bh: 37.26, trades:   1, win: 100, dd: -39.64, idea: "Buy only 25%-off corrections, sell the full recovery. Perfect signal, wrong default posture: cash by default loses." },
-  { date: "10-05", name: "Euphoria Breaker",           family: "breaker",   ret: -20.22, bh: 37.09, trades:  13, win:  69, dd: -57.57, idea: "The champion's mirror: sell after +5% days. Failed badly, proving the breaker edge is crash-specific." },
-  { date: "10-06", name: "MACD Crossover 12/26/9",     family: "trend",     ret: -36.26, bh: 38.40, trades:  30, win:  30, dd: -48.45, idea: "The EMA cousin of the SMA crossover. Faster signals = twice the trades = twice the whipsaw." },
-  { date: "10-07", name: "Breaker Ensemble 3x",        family: "breaker",   ret:  43.41, bh: 34.20, trades:   9, win:  44, dd: -39.09, idea: "Three breakers (-4/-5/-6%) vote. Confirms the champion's mechanism doesn't hinge on one magic number." },
-  { date: "10-08", name: "Calm-Sensing Breaker",       family: "breaker",   ret:  47.53, bh: 36.06, trades:   9, win:  44, dd: -40.84, idea: "Re-enter when the market measurably calms instead of a fixed clock. Collapsed out-of-sample: calm lulls appear mid-storm." },
-  { date: "10-09", name: "Winter Hold Oct-Mar",        family: "calendar",  ret: -23.03, bh: 37.66, trades:   2, win:  50, dd: -58.05, idea: "'Sell in May' for crypto. Scored +307% on 2020-2022, then inverted: seasonality is noise without a mechanism." },
-  { date: "10-10", name: "200-Day Line",               family: "trend",     ret:  24.78, bh: 32.34, trades:   1, win: 100, dd: -15.58, idea: "Hold above the 200-day average, cash below. Trails on return but the 2nd-smallest drawdown tested: slow, cheap crash insurance." },
-  { date: "10-11", name: "Belt and Suspenders",        family: "combo",     ret:  27.42, bh: 31.37, trades:   2, win:  50, dd: -14.77, idea: "200-day line + circuit breaker stacked. Smallest drawdown on the board; +258% vs +94% out-of-sample 2019-2022." },
-  { date: "10-12", name: "Thrifty Breaker",            family: "breaker",   ret:  21.16, bh: 31.32, trades:   9, win:  33, dd: -42.33, idea: "Champion plus 'never buy back above my exit price'. Anchoring cost ~17 points: prices that run away don't come back." },
-  { date: "10-13", name: "Hammer Reversal",            family: "pattern",   ret:  -8.16, bh: 25.79, trades:  21, win:  52, dd: -42.75, idea: "Buy textbook hammer candles, hold 10 days. A 52% coin flip; candle shapes carried no information." },
-  { date: "10-14", name: "Storm Rider",                family: "breaker",   ret: -23.19, bh: 22.91, trades:   9, win:  44, dd: -35.30, idea: "The champion's complement: hold ONLY the 10-day post-crash windows the breaker avoids. Lost 23% while the market gained 23% - direct proof those windows destroy money." },
+  {"date":"2026-09-17","name":"SMA Crossover 10/30","family":"trend","mark":null,"ret":2.88,"bh":23.77,"trades":15,"win":33,"dd":-42.31,"eras":[121,911.48,99.35,72.18,-31.35],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[29.73,61.01,68.54,39.8,42.31],"up":0.32,"down":0.35,"luck":60.6,"idea":"Buy when the 10-day average crosses above the 30-day, sell when it crosses back below."},
+  {"date":"2026-09-19","name":"RSI Mean Reversion 30/55","family":"mean-rev","mark":null,"ret":1.53,"bh":28.11,"trades":16,"win":81,"dd":-40.42,"eras":[-6.56,58.69,-8.32,34.51,-24.6],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[22.36,63.16,46.97,15.74,45.89],"up":-0.06,"down":0.4,"luck":26.1,"idea":"Buy panic dips (RSI < 30), sell the recovery (RSI > 55)."},
+  {"date":"2026-09-20","name":"Donchian Breakout 20/10","family":"breakout","mark":null,"ret":40.5,"bh":27.14,"trades":14,"win":43,"dd":-26.46,"eras":[161.84,1036.98,18.26,78.51,-2.39],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[27.9,48.76,65.34,34.08,26.46],"up":0.39,"down":0.37,"luck":69.4,"idea":"Turtle momentum: buy a 20-day-high close, sell a 10-day-low close. Later shown to be parameter luck."},
+  {"date":"2026-09-21","name":"Volume Surge 1.5x/20","family":"volume","mark":null,"ret":-12.28,"bh":34.21,"trades":24,"win":33,"dd":-49.22,"eras":[171.06,28.93,138.67,0.47,-44.58],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[29.86,67.2,48.22,31.2,45.32],"up":0.06,"down":0.91,"luck":4.4,"idea":"Buy up-days on 1.5x average volume, sell down-days on surging volume. Volume spikes mark tops as often as starts."},
+  {"date":"2026-09-21","name":"Vol Regime Hybrid","family":"combo","mark":null,"ret":-4.36,"bh":34.21,"trades":15,"win":20,"dd":-23.93,"eras":[42.95,220.43,-13.05,-6.98,-12.49],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.31,46.92,57.54,39.52,31.98],"up":0,"down":0.32,"luck":37.2,"idea":"Quiet market: buy RSI dips. Loud market: Donchian breakouts. Four documented iterations; dip-buying never added value."},
+  {"date":"2026-09-22","name":"Squeeze Breakout","family":"vol","mark":null,"ret":-12.66,"bh":36.09,"trades":4,"win":0,"dd":-17.3,"eras":[20.75,9.42,-22.65,2.77,-12.66],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[9.17,20.69,57.36,16.05,17.3],"up":-0.05,"down":0.12,"luck":51.1,"idea":"Only buy breakouts erupting from low-volatility squeezes. Too picky: 4 signals in 2 years, all fakeouts."},
+  {"date":"2026-09-23","name":"Absolute Momentum 90d","family":"momentum","mark":null,"ret":-3.77,"bh":32.94,"trades":5,"win":40,"dd":-29.73,"eras":[149.3,1413.62,157.77,71.59,-23.25],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.18,66.68,62.23,36.26,40.39],"up":0.53,"down":0.37,"luck":85,"idea":"Hold while price is above its level 90 days ago. Too slow for V-shaped corrections: sold bottoms, re-bought higher."},
+  {"date":"2026-09-24","name":"Weekday Hold Mon-Fri","family":"calendar","mark":null,"ret":-73.53,"bh":32.67,"trades":103,"win":54,"dd":-81.36,"eras":[2.56,-77.08,-76.58,-39.71,-85.36],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[43.29,90.31,88.58,62.17,86.24],"up":-0.87,"down":1.22,"luck":0,"idea":"Hold Mon-Fri, cash on weekends. Won 54% of weeks and still got wiped out by fees on 103 trades."},
+  {"date":"2026-09-25","name":"Donchian Breakout 55/20","family":"breakout","mark":null,"ret":-29.49,"bh":29.71,"trades":9,"win":44,"dd":-41.36,"eras":[176.25,723.09,124.27,156.55,-24.47],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[24.6,55.93,40.03,20.57,37.56],"up":0.58,"down":0.22,"luck":96.1,"idea":"Same turtle idea, slower windows. The 70-point swing vs 20/10 proved the champion's edge was parameter luck."},
+  {"date":"2026-09-26","name":"Donchian Ensemble 5x","family":"breakout","mark":null,"ret":7.75,"bh":27.64,"trades":15,"win":33,"dd":-33.24,"eras":[127.42,905.37,18.9,70.48,-16.36],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.87,51.76,66.4,40.39,33.24],"up":0.25,"down":0.32,"luck":58.3,"idea":"Five Donchian systems vote. Averaging the parameter neighborhood: positive but far below holding."},
+  {"date":"2026-09-27","name":"Walk-Forward Donchian","family":"breakout","mark":null,"ret":-5.68,"bh":28.63,"trades":11,"win":36,"dd":-26.46,"eras":[79.26,433.95,-35.42,83.23,-23.91],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[15.42,54.09,77.67,35.01,30.86],"up":0.23,"down":0.29,"luck":59.4,"idea":"Every 30 days adopt the recently-best Donchian pair. Recent winners did not stay winners."},
+  {"date":"2026-09-29","name":"Trend Committee 2-of-3","family":"combo","mark":null,"ret":-8.6,"bh":33.21,"trades":12,"win":42,"dd":-26.41,"eras":[110.77,1112.53,108.6,89.17,-3.41],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.9,54.22,60.58,29.12,26.41],"up":0.45,"down":0.33,"luck":80,"idea":"SMA, Donchian and momentum vote. All three are trend followers, so they got fooled together."},
+  {"date":"2026-09-30","name":"Circuit Breaker Hold","family":"breaker","mark":"champ","ret":55.32,"bh":40.49,"trades":9,"win":44,"dd":-35.15,"eras":[258.14,120.66,483.1,181.17,-6.93],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.31,62.75,46.14,35.88,35.15],"up":0.31,"down":0.23,"luck":72.8,"idea":"The original champion: long by default, sell after a -5% day, sit out 10 days. Strong on BTC (+483% vs +130% on 2020-22) but a narrow peak on its settings, and near luck level on coins it was never tuned on."},
+  {"date":"2026-10-01","name":"Breaker + Rebound Re-entry","family":"breaker","mark":null,"ret":39.52,"bh":37.65,"trades":10,"win":40,"dd":-39.92,"eras":[225.18,227.96,198.73,228.92,-14.3],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[35.59,80.07,62.96,35.63,39.92],"up":0.05,"down":0.83,"luck":6.7,"idea":"Champion plus early re-entry on a +5% day. Dead-cat bounces made it worse than the plain breaker."},
+  {"date":"2026-10-02","name":"Red Streak Reversal 4/2","family":"mean-rev","mark":null,"ret":9.88,"bh":42.64,"trades":23,"win":78,"dd":-24.37,"eras":[-21.16,-46.4,-46.96,24.25,-1],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[29.23,65.67,55.83,14.57,24.37],"up":-0.18,"down":0.22,"luck":31.7,"idea":"Buy the 4th straight red day, sell after 2 green days. Real bounce signal, eaten by fees and missed rallies."},
+  {"date":"2026-10-03","name":"Chandelier Exit 3xATR","family":"trend","mark":null,"ret":25.41,"bh":36.63,"trades":10,"win":40,"dd":-33.88,"eras":[179.48,868.97,57.84,74.45,-10.12],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[24.86,62.89,72.45,39.71,33.88],"up":0.46,"down":0.45,"luck":66.7,"idea":"Volatility-scaled trailing stop. Common exits bleed; the breaker's rare exits preserve."},
+  {"date":"2026-10-04","name":"Drawdown Bargain 25/5","family":"mean-rev","mark":null,"ret":19.66,"bh":37.26,"trades":1,"win":100,"dd":-39.64,"eras":[36.88,-6.95,-44.52,27.87,-36.47],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[5.06,81.38,69.01,16.03,39.64],"up":0.56,"down":0.71,"luck":51.7,"idea":"Buy only 25%-off corrections, sell the full recovery. Perfect signal, wrong default posture: cash by default loses."},
+  {"date":"2026-10-05","name":"Euphoria Breaker","family":"breaker","mark":null,"ret":-20.22,"bh":37.09,"trades":13,"win":69,"dd":-57.57,"eras":[154.43,-1.01,-19.32,134.35,-52.88],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[28.6,68.46,69.89,30.37,63.36],"up":0.02,"down":0.39,"luck":33.3,"idea":"The champion's mirror: sell after +5% days. Failed badly, proving the breaker edge is crash-specific."},
+  {"date":"2026-10-06","name":"MACD Crossover 12/26/9","family":"trend","mark":null,"ret":-36.26,"bh":38.4,"trades":30,"win":30,"dd":-48.45,"eras":[250.66,522.47,89.54,72.84,-36.84],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[18.75,54.51,64.02,18.07,44.02],"up":0.44,"down":0.89,"luck":27.2,"idea":"The EMA cousin of the SMA crossover. Faster signals = twice the trades = twice the whipsaw."},
+  {"date":"2026-10-07","name":"Breaker Ensemble 3x","family":"breaker","mark":null,"ret":43.41,"bh":34.2,"trades":9,"win":44,"dd":-39.09,"eras":[260.18,178.03,389.05,179.25,-14.55],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.91,59.23,47.97,34.75,39.09],"up":0.32,"down":0.24,"luck":73.3,"idea":"Three breakers (-4/-5/-6%) vote. Confirms the champion's mechanism doesn't hinge on one magic number."},
+  {"date":"2026-10-08","name":"Calm-Sensing Breaker","family":"breaker","mark":null,"ret":47.53,"bh":36.06,"trades":9,"win":44,"dd":-40.84,"eras":[170,252.64,104.6,163.11,-32.98],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[35.34,53.9,52.03,38.67,43.35],"up":0.26,"down":0.39,"luck":53.3,"idea":"Re-enter when the market measurably calms instead of a fixed clock. Collapsed out-of-sample: calm lulls appear mid-storm."},
+  {"date":"2026-10-09","name":"Winter Hold Oct-Mar","family":"calendar","mark":null,"ret":-23.03,"bh":37.66,"trades":2,"win":50,"dd":-58.05,"eras":[172.11,-11.37,305.31,517.21,-65.88],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,83.4,53.17,18.57,68.84],"up":1.82,"down":0.8,"luck":100,"idea":"'Sell in May' for crypto. Scored +305% on 2020-22, then lost money in the last two years: seasonality is noise without a mechanism."},
+  {"date":"2026-10-10","name":"200-Day Line","family":"trend","mark":null,"ret":24.78,"bh":32.34,"trades":1,"win":100,"dd":-15.58,"eras":[149.37,312.62,225.53,104.73,-2.78],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.18,68.77,52.77,32.92,18.08],"up":0.42,"down":0.31,"luck":79.4,"idea":"Hold above the 200-day average, cash below. Trails on return but the 2nd-smallest drawdown tested: slow, cheap crash insurance."},
+  {"date":"2026-10-11","name":"Belt and Suspenders","family":"combo","mark":null,"ret":27.42,"bh":31.37,"trades":2,"win":50,"dd":-14.77,"eras":[112.32,374.68,352.67,70.49,4.48],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.91,32.08,27.46,39.8,14.77],"up":0.19,"down":0.08,"luck":77.8,"idea":"200-day line + circuit breaker stacked. Among the smallest BTC drawdowns on the board, but on fresh coins it scores at luck level: its value is BTC-specific."},
+  {"date":"2026-10-12","name":"Thrifty Breaker","family":"breaker","mark":null,"ret":21.16,"bh":31.32,"trades":9,"win":33,"dd":-42.33,"eras":[326.08,-11.74,270.36,148.83,-14.41],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.79,68.63,55.32,40.49,39.99],"up":0.22,"down":0.18,"luck":69.4,"idea":"Champion plus 'never buy back above my exit price'. Anchoring cost ~17 points: prices that run away don't come back."},
+  {"date":"2026-10-13","name":"Hammer Reversal","family":"pattern","mark":null,"ret":-8.16,"bh":25.79,"trades":21,"win":52,"dd":-42.75,"eras":[12.82,-44.51,17.12,51.05,-46.18],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[17.49,67.37,48.39,28.77,48.5],"up":-0.1,"down":0.61,"luck":10.6,"idea":"Buy textbook hammer candles, hold 10 days. A 52% coin flip; candle shapes carried no information."},
+  {"date":"2026-10-14","name":"Storm Rider","family":"breaker","mark":null,"ret":-23.19,"bh":22.91,"trades":9,"win":44,"dd":-35.3,"eras":[-20.1,9.07,-76.5,34.9,-42.62],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[36.42,74.33,79.86,19.27,48.32],"up":0.07,"down":1.02,"luck":2.2,"idea":"The champion's complement: hold ONLY the 10-day post-crash windows the breaker avoids. Lost 23% while the market gained 23% - direct proof those windows destroy money."},
+  {"date":"2026-10-15","name":"Weekly Breaker","family":"breaker","mark":null,"ret":37.07,"bh":18.95,"trades":2,"win":50,"dd":-46.41,"eras":[126.06,69.87,-40.9,372.47,-27.6],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[37.99,68.43,81.49,33.75,46.41],"up":0.47,"down":0.57,"luck":56.1,"idea":"The champion one timescale up (-15% trailing week). Very few trades, so too little evidence to trust."},
+  {"date":"2026-10-16","name":"Green Streak Momentum 3/2","family":"momentum","mark":null,"ret":-39.76,"bh":21.52,"trades":35,"win":40,"dd":-55.23,"eras":[96.21,147.41,51.72,115.72,-48.96],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.37,53.24,48.58,28.29,51.48],"up":0.19,"down":0.71,"luck":21.7,"idea":"The mirror of the red-streak rule. 35 trades of fee drag: buying strength loses."},
+  {"date":"2026-10-17","name":"OBV Flow 20","family":"volume","mark":null,"ret":-43.74,"bh":18.94,"trades":45,"win":20,"dd":-67.03,"eras":[209.1,207.91,-22.38,86.57,-54.93],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,76.17,77.38,37.83,62.57],"up":0.2,"down":1.08,"luck":3.9,"idea":"Cumulative volume flow is the up/down sequence in a volume costume. 45 trades, 20% winners."},
+  {"date":"2026-10-18","name":"Stochastic 14,3 20/80","family":"mean-rev","mark":null,"ret":-37.69,"bh":19.68,"trades":8,"win":50,"dd":-49.68,"eras":[18.77,30.01,-57.53,45,-52.91],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[22.36,38.49,67.93,18.57,57.59],"up":0.13,"down":0.69,"luck":18.9,"idea":"The last classic oscillator. Another buy-weakness rule eaten by fees and missed rallies."},
+  {"date":"2026-10-19","name":"Coin Flip Control","family":"control","mark":null,"ret":-34.06,"bh":19.52,"trades":12,"win":58,"dd":-39.73,"eras":[-7.35,26.79,-26.52,-16.88,-32.08],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[11.42,18.53,41.03,25.91,33.32],"up":-0.3,"down":0.32,"luck":16.1,"idea":"Seeded dice with the champion's trade profile. Pure luck lands anywhere on the board: the yardstick for every other row."},
+  {"date":"2026-10-20","name":"Wick Breaker","family":"breaker","mark":null,"ret":36.2,"bh":20.84,"trades":11,"win":27,"dd":-35.49,"eras":[109.43,51.97,24.11,207.79,-8.64],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.89,47.26,31.07,23.53,35.49],"up":0.2,"down":0.03,"luck":86.7,"idea":"Trigger on the intraday low instead of the close. Looked fine in-sample, then collapsed out-of-sample: the close is the filter."},
+  {"date":"2026-10-21","name":"Keltner Channel 20/2x10","family":"trend","mark":null,"ret":-13.97,"bh":24.24,"trades":8,"win":25,"dd":-28.96,"eras":[140.56,670.72,116.34,43.4,-11.98],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[26.84,30.97,36.54,25.24,28.96],"up":0.31,"down":0.21,"luck":77.2,"idea":"The third classic channel rule. Neighboring settings trailed holding too: a structural loser."},
+  {"date":"2026-10-22","name":"Ichimoku Cloud 9/26/52","family":"trend","mark":null,"ret":12.81,"bh":22.73,"trades":6,"win":17,"dd":-25.57,"eras":[190.57,393.12,288.62,71.08,13.98],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[27.42,67.02,48.98,42.69,25.57],"up":0.54,"down":0.26,"luck":92.8,"idea":"Famous Japanese trend system. Cuts drawdown but pays in missed upside; no setting beat holding."},
+  {"date":"2026-10-23","name":"Quiet Market Hold 10d/4%","family":"vol","mark":null,"ret":9.54,"bh":19.68,"trades":5,"win":60,"dd":-57.72,"eras":[281.88,55.25,15.4,225.88,-38.57],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[26.03,67.92,75.32,36.34,57.72],"up":0.08,"down":0.75,"luck":13.9,"idea":"Volatility as the only signal. Realized vol is a lagging alarm: it sells after the crash."},
+  {"date":"2026-10-24","name":"Round Number Grid $10k","family":"pattern","mark":null,"ret":-41.75,"bh":21.2,"trades":39,"win":18,"dd":-58.03,"eras":[0,-50.08,-47.7,114.37,-57.29],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[0,72.22,84.2,34.3,58.28],"up":0,"down":0,"luck":64.4,"idea":"Psychological price levels. 39 trades inside ordinary noise cost 42%."},
+  {"date":"2026-10-25","name":"Turn-of-Month Hold 28th-3rd","family":"calendar","mark":null,"ret":-31.66,"bh":19.88,"trades":24,"win":58,"dd":-41.22,"eras":[23.7,79.28,48.4,-26.8,-31.75],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[21.85,46.54,32.05,34.25,41.22],"up":-0.42,"down":0.34,"luck":7.8,"idea":"Day-of-month calendar effect. The half-month pattern flipped sign out of sample: noise."},
+  {"date":"2026-10-26","name":"NR7 Breakout 7/5/10","family":"breakout","mark":null,"ret":-43.14,"bh":17.24,"trades":52,"win":37,"dd":-50.99,"eras":[77.77,206.64,-11.88,40.75,-57.68],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[26.3,77.99,66.68,34.07,58.11],"up":-0.25,"down":0.72,"luck":2.2,"idea":"Narrow-range 'coiled spring'. Compression predicts a big move, not its direction; 52 trades."},
+  {"date":"2026-10-27","name":"Rubber Band 50d/10%","family":"mean-rev","mark":null,"ret":-26.57,"bh":14.37,"trades":4,"win":0,"dd":-37.5,"eras":[26.4,54.44,-50.94,94.28,-39.8],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[12.09,48.23,66.76,9.26,43.14],"up":0.16,"down":0.71,"luck":18.9,"idea":"Buy 10% below the 50-day average. 0% winners: falling prices keep falling."},
+  {"date":"2026-10-28","name":"Higher Lows 20d","family":"trend","mark":null,"ret":-8.35,"bh":10.81,"trades":12,"win":25,"dd":-29.35,"eras":[230.9,139.2,217.95,21.45,-4.97],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[32.71,72.17,64.6,52.12,25.71],"up":0.06,"down":0.59,"luck":20.6,"idea":"Trend defined by a rising floor. It exits as late as an average-based filter."},
+  {"date":"2026-10-29","name":"Parabolic SAR 0.02/0.2","family":"trend","mark":null,"ret":-23.79,"bh":10.71,"trades":29,"win":41,"dd":-45.79,"eras":[155.2,50.88,12.08,65.7,-42.32],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[27.58,75.11,78.21,30.33,45.79],"up":0.26,"down":0.62,"luck":34.4,"idea":"Wilder's accelerating stop. The classic setting whipsaws; slower settings looked better but were era-dependent."},
+  {"date":"2026-10-30","name":"Patient SAR 0.01/0.1","family":"trend","mark":null,"ret":1.35,"bh":9.95,"trades":18,"win":44,"dd":-34.63,"eras":[231.79,1090.42,207.42,170.38,-24.84],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.88,37.83,61.68,23.14,34.63],"up":0.74,"down":0.5,"luck":90.6,"idea":"Half of Wilder's acceleration, declared in advance. Beat holding in 3 of the 5 BTC eras, but one huge era (2017-19) carries it."},
+  {"date":"2026-10-31","name":"Relative Breaker 2.5 sigma","family":"breaker","mark":null,"ret":6.05,"bh":11.32,"trades":7,"win":14,"dd":-39.57,"eras":[151.59,183.42,165.53,283.42,-9.57],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.07,78.52,66.65,33.22,39.57],"up":0.44,"down":0.92,"luck":25,"idea":"Breaker trigger scaled to volatility instead of a fixed -5%. The fixed -5% did better in most BTC eras."},
+  {"date":"2026-11-01","name":"Breaker + Patient SAR","family":"combo","mark":null,"ret":0.89,"bh":12.26,"trades":18,"win":44,"dd":-34.25,"eras":[269.68,347.18,293.93,131.85,-22.55],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[11.67,46.79,44.82,20.75,34.25],"up":0.17,"down":0.21,"luck":60.6,"idea":"Belt and Suspenders with a faster trend alarm. More round-trips, more fees, no better protection."},
+  {"date":"2026-11-02","name":"High Proximity 180d/20%","family":"momentum","mark":null,"ret":6,"bh":13.32,"trades":2,"win":50,"dd":-26.58,"eras":[96.45,192.02,245.95,117.19,-17.37],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[29.74,52.39,37.26,40.15,28.14],"up":0.41,"down":0.14,"luck":92.8,"idea":"The 52-week-high anomaly. It is a cross-sectional effect; a single coin can only be held or not."},
+  {"date":"2026-11-03","name":"Dip in Uptrend 100d/RSI40","family":"mean-rev","mark":null,"ret":-10.53,"bh":13.95,"trades":9,"win":33,"dd":-21.27,"eras":[-4.53,24.29,11.43,-14.6,-7.97],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[24.01,29.32,24.44,26.4,21.27],"up":-0.25,"down":0.13,"luck":32.8,"idea":"Dip-buying gated by a trend filter. Lower drawdowns but tiny returns: out of the market too often."},
+  {"date":"2026-11-04","name":"Chaikin Money Flow 20","family":"volume","mark":null,"ret":-30.28,"bh":12.72,"trades":14,"win":29,"dd":-47.65,"eras":[277.1,629.94,263.24,61.18,-30.1],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,75.22,65.05,39.95,47.65],"up":0.33,"down":0.79,"luck":26.1,"idea":"Volume weighted by where the close landed. Good in the trendy old eras, bad in the choppy current one, like every momentum rule."},
+  {"date":"2026-11-05","name":"Efficiency Ratio Gate 20/0.3","family":"momentum","mark":null,"ret":-16.06,"bh":5.18,"trades":11,"win":36,"dd":-30.22,"eras":[163.79,820.7,114.37,73.55,-19.79],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,45.19,50.87,39.75,29.49],"up":0.32,"down":0.29,"luck":69.4,"idea":"Trust momentum only when the market is trending. The gate cuts chop losses but cannot create a trend to ride."},
+  {"date":"2026-11-06","name":"Chop Harvester BB20/2 ER<0.25","family":"mean-rev","mark":null,"ret":1.51,"bh":-0.05,"trades":10,"win":70,"dd":-19.88,"eras":[2.68,-25.85,-41.11,17.6,1.51],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[15.11,34.58,49.38,21.12,19.88],"up":-0.08,"down":0.07,"luck":51.7,"idea":"Mean reversion only in choppy markets. Helps in calm windows, loses 26-41% in the trendy 2017-19 and 2020-22 eras: a one-regime tool."},
+  {"date":"2026-11-07","name":"Halving Cycle Hold 365d","family":"calendar","mark":null,"ret":12.94,"bh":-1.05,"trades":1,"win":100,"dd":-28.17,"eras":[47.13,131.95,470.51,38.67,-10.36],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[20.96,29.6,25.23,24.47,28.17],"up":0.19,"down":0.31,"luck":55.6,"idea":"Hold a year after each halving. Only three halvings in the data: folklore, not evidence."},
+  {"date":"2026-11-08","name":"Breaker + Downtrend Alarm","family":"combo","mark":null,"ret":-17,"bh":-0.93,"trades":18,"win":33,"dd":-41,"eras":[265.88,129.04,283.45,91.1,-20.43],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[27.89,58.74,40.68,38.25,41],"up":-0.11,"down":0.34,"luck":27.2,"idea":"Second alarm for clean slides. It rang 32-42 times in the wild eras and did no better than the plain breaker."},
+  {"date":"2026-11-09","name":"Fibonacci Retracement 61.8%","family":"pattern","mark":null,"ret":4.67,"bh":-7.29,"trades":2,"win":50,"dd":-7.65,"eras":[-4.66,15.9,-27.13,11.14,-7.65],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[18.07,63.51,49.34,19.01,7.65],"up":-0.21,"down":0.35,"luck":18.3,"idea":"Chart folklore made mechanical. 38.2%, 50% and 78.6% perform no differently: no mechanism."},
+  {"date":"2026-11-10","name":"Sunday Check 50d","family":"trend","mark":null,"ret":-22.61,"bh":-16.47,"trades":12,"win":33,"dd":-38.74,"eras":[229.56,580.1,330.8,70.4,-18.49],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,72.39,40.9,41.09,38.74],"up":0.16,"down":0.35,"luck":48.9,"idea":"The same 50-day rule checked weekly. The weekday you check on swung the result from +19% (Wednesday) to -23% (Sunday): low-trade results are timing luck."},
+  {"date":"2026-11-11","name":"Phase Ensemble 7x 50d","family":"trend","mark":null,"ret":11.26,"bh":-16.05,"trades":9,"win":33,"dd":-32.79,"eras":[287.2,433.09,291.15,122.11,15.07],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,72.6,53.09,37.55,32.79],"up":0.45,"down":0.24,"luck":89.4,"idea":"Seven weekday checkers vote. Removes the check-day lottery and adds no edge."},
+  {"date":"2026-11-12","name":"Breaker Neighbor 6%/15d","family":"breaker","mark":null,"ret":-22.41,"bh":-19.96,"trades":5,"win":20,"dd":-48.11,"eras":[165.58,171.44,209.83,250.52,-38.69],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.99,53.63,55.49,34.08,48.11],"up":0.41,"down":0.33,"luck":73.9,"idea":"The champion's settings moved one step. Its edge is a narrow peak: only 11 of 30 neighboring cells beat holding in 2+ of 4 eras."},
+  {"date":"2026-11-13","name":"Autocorrelation Regime 40d","family":"vol","mark":null,"ret":-59.86,"bh":-21.35,"trades":26,"win":54,"dd":-67.22,"eras":[34.39,-47.21,95.39,123.11,-53.88],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[23.61,82.58,37.99,25.04,65.54],"up":0.38,"down":0.44,"luck":58.3,"idea":"Momentum-versus-reversal switch. The sign of the effect flips between eras: no information."},
+  {"date":"2026-11-14","name":"Three-Day Breaker -8%","family":"breaker","mark":null,"ret":-26.46,"bh":-26.76,"trades":9,"win":33,"dd":-44.71,"eras":[183.46,104.94,193.97,200.13,-33.28],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[34.1,66.53,65.91,38.42,44.71],"up":0.32,"down":0.49,"luck":50.6,"idea":"Breaker on a 3-day drop. No better than the one-day trigger."},
+  {"date":"2026-11-15","name":"Volume-Confirmed Breakout 20/10","family":"breakout","mark":null,"ret":-12.09,"bh":-27.74,"trades":14,"win":29,"dd":-30.9,"eras":[174.66,945.62,23.21,99.95,-8.59],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[27.9,34.76,56.17,34.08,30.9],"up":0.2,"down":0.3,"luck":55.6,"idea":"Donchian plus a volume filter. Breakouts already come on volume, so it changes almost nothing."},
+  {"date":"2026-11-16","name":"Drift t-Stat 60d (1/0)","family":"momentum","mark":null,"ret":-8.51,"bh":-28.6,"trades":3,"win":67,"dd":-26.68,"eras":[167.93,1619.9,185.47,98.78,-8.51],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[31.61,54.67,39.67,28.36,26.68],"up":0.4,"down":0.3,"luck":77.2,"idea":"A trend bigger than its own noise. Looked like a plateau; a fifth era did not confirm it."},
+  {"date":"2026-11-17","name":"Drift Committee 30/60/120","family":"momentum","mark":null,"ret":-9.77,"bh":-28.24,"trades":5,"win":40,"dd":-21.59,"eras":[112.62,1031.78,395.57,90.56,-9.77],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[34.5,62.97,28.88,25.52,21.59],"up":0.42,"down":0.21,"luck":90,"idea":"Three windows vote. Adds nothing: the 2023-24 era beat every timing rule."},
+  {"date":"2026-11-18","name":"Golden Cross 50/200","family":"trend","mark":null,"ret":-27.72,"bh":-30.77,"trades":1,"win":0,"dd":-39.14,"eras":[149.37,395.29,237.87,91.92,-33.63],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.18,68.04,53.37,26.12,44.06],"up":0.37,"down":0.29,"luck":72.8,"idea":"The most-quoted trend cross. The death cross fires late, so it gives back much of each fall."},
+  {"date":"2026-11-19","name":"Two-Strike Breaker","family":"breaker","mark":null,"ret":-31.23,"bh":-32.51,"trades":4,"win":25,"dd":-50.2,"eras":[184.14,282.36,52.34,213.08,-32],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[29.95,59.71,71.65,41.29,50.2],"up":-0.11,"down":0.35,"luck":26.1,"idea":"Exit only when -5% days cluster. Waiting for more evidence costs the protection the breaker exists for."},
+  {"date":"2026-11-20","name":"Cost-Basis Line 90d VWAP","family":"trend","mark":null,"ret":2.99,"bh":-37.58,"trades":9,"win":22,"dd":-26.75,"eras":[141.84,1079.82,152.93,60.65,2.99],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[37.21,62.47,59.59,36.09,26.75],"up":0.29,"down":0.34,"luck":59.4,"idea":"Volume-weighted average against a plain average. The effect flips sign with the window length: noise."},
+  {"date":"2026-11-21","name":"Fast Trailing Stop 30d 15/7","family":"drawdown","mark":"lead","ret":-8.45,"bh":-40.18,"trades":5,"win":40,"dd":-37.57,"eras":[123.27,419.11,116.02,122.89,-6.02],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[39.08,65.92,68.09,55.3,37.57],"up":0.84,"down":0.25,"luck":99.4,"idea":"Exit 15% below the 30-day peak, re-enter within 7%. A top scorer on the luck test across coins."},
+  {"date":"2026-11-22","name":"Drawdown Breaker 15%/30d + 10d clock","family":"drawdown","mark":"lead","ret":1.09,"bh":-38.02,"trades":5,"win":40,"dd":-33.94,"eras":[91.5,654.91,106.39,97.52,2.47],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[37.98,54.78,68.17,55.47,33.94],"up":0.74,"down":0.1,"luck":99.4,"idea":"Reference rule of the best-supported family: the 15%-below-30-day-peak breaker lands in the 92nd-95th percentile of random breakers on coins it was never tuned on."},
+  {"date":"2026-11-23","name":"Tight Drawdown Breaker 10%/30d + 10d clock","family":"drawdown","mark":"lead","ret":3.2,"bh":-37.63,"trades":8,"win":25,"dd":-30.23,"eras":[138.24,590.32,196.37,155.49,4.88],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[39.04,36.48,39.36,34.77,30.23],"up":0.46,"down":0.06,"luck":96.7,"idea":"The same family at a 10% trip line. Same shape as the 15% parent; see its luck score and era columns."},
+  {"date":"2026-11-24","name":"Vol-Scaled Breaker 0.75sd x sqrt30 + 10d clock","family":"drawdown","mark":null,"ret":33.55,"bh":-35.7,"trades":8,"win":75,"dd":-27.85,"eras":[34.64,259.41,544.1,171.16,28.75],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[43.9,61.51,38.42,42.85,27.85],"up":0.65,"down":0.31,"luck":95,"idea":"Trigger scaled to volatility. Strong in-sample, weaker on a second set of fresh coins: selection luck is part of its score."},
+  {"date":"2026-11-25","name":"Vol-Scaled Belt and Suspenders","family":"combo","mark":null,"ret":-13.42,"bh":-36.16,"trades":5,"win":40,"dd":-23.67,"eras":[26.36,181.84,321.66,86.62,-12.15],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[43.24,54.24,25.78,41.96,23.67],"up":0.42,"down":0.12,"luck":93.3,"idea":"200-day line plus the scaled breaker. Lands between its two parents and beats neither."},
+  {"date":"2026-11-26","name":"Deep Bear Exit -50% / 100d re-entry","family":"drawdown","mark":null,"ret":-45.21,"bh":-36.65,"trades":1,"win":0,"dd":-58.97,"eras":[245.55,696.79,91.23,442.35,-47.22],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.18,79.08,75.69,26.23,58.97],"up":0.87,"down":0.89,"luck":62.2,"idea":"Leave only for catastrophes. Keeps the upside but avoids almost none of the damage: -50% is crossed after most of the loss."},
+  {"date":"2026-11-27","name":"Random Breaker Control","family":"control","mark":null,"ret":-27.58,"bh":-35.83,"trades":10,"win":50,"dd":-52.66,"eras":[265.28,285.06,191.82,307.64,-36.27],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[30.18,83.52,75.69,21.44,53.43],"up":1.04,"down":0.76,"luck":92.8,"idea":"Zero-information alarms with the champion's shape. A distribution of 300 of these is the luck yardstick for the breaker family."},
+  {"date":"2026-11-28","name":"Drawdown Alarm Vote 2-of-3","family":"drawdown","mark":"lead","ret":35.1,"bh":-39.3,"trades":6,"win":50,"dd":-24.84,"eras":[77.33,420.19,211.94,115.18,36.54],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[42.03,56.38,55.85,43.66,24.84],"up":0.72,"down":0.1,"luck":99.4,"idea":"Vote of the 10%, 15% and volatility-scaled drawdown alarms. Removes setting luck; the three alarms are nearly one signal."},
+  {"date":"2026-11-29","name":"Trend-Gated Drawdown Breaker 15%/30d","family":"drawdown","mark":"lead","ret":-3.06,"bh":-38.98,"trades":5,"win":40,"dd":-35.58,"eras":[122.23,728.49,122.62,97.52,-3.06],"ebh":[247.63,621.66,130.41,445.62,-38.98],"edd":[32.95,48.91,65.48,55.47,35.58],"up":0.78,"down":0.09,"luck":99.4,"idea":"Re-enter only above the 20-day average. No improvement: the trip line matters, not the re-entry."},
 ];
+// <DATA:END>
 
-// Derived once: excess return (strategy minus its own buy-and-hold benchmark).
-const rows = DATA.map(d => ({ ...d, excess: +(d.ret - d.bh).toFixed(2), beat: d.ret > d.bh }));
+// Derived once per row (change the formulas here if you want other definitions):
+//   excess    strategy return minus its own buy & hold, on its own window
+//   beat      did it beat buy & hold on that window?
+//   erasBeat  in how many of the five fixed BTC eras did it beat buy & hold?
+//   mmdd      "11-29" style label for the table (date itself stays ISO for sorting)
+const rows = DATA.map(d => ({
+  ...d,
+  excess: +(d.ret - d.bh).toFixed(2),
+  beat: d.ret > d.bh,
+  erasBeat: d.eras.filter((e, i) => e > d.ebh[i]).length,
+  mmdd: d.date.slice(5),
+}));
+
+// Gold = original champion, accent blue = the highlighted drawdown-breaker family.
+const markColor = r => (r.mark === "champ" ? "var(--gold)" : r.mark === "lead" ? "var(--accent)" : null);
 
 /* ---- tiny formatting helpers ------------------------------------------- */
 const pct  = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
@@ -198,9 +296,13 @@ const pct1 = n => (n > 0 ? "+" : "") + n.toFixed(1) + "%";
    Stat tiles - the four headline numbers.
 ============================================================================ */
 function Tiles() {
-  const beat = rows.filter(r => r.beat);
-  const champ = rows.find(r => r.champ);
-  const safest = rows.reduce((a, b) => (b.dd > a.dd ? b : a)); // dd is negative; larger = shallower
+  // Four headline numbers. Each one is a one-line calculation over `rows`.
+  const beat = rows.filter(r => r.beat);                       // beat hold on its own window
+  const steady = rows.filter(r => r.erasBeat >= 3);            // beat hold in 3+ of the 5 eras
+  // The highlighted drawdown-breaker family: median luck percentile across its rules.
+  // (Not the single best row: a lone top score can be a quirk, e.g. a calendar rule.)
+  const lead = rows.filter(r => r.mark === "lead").map(r => r.luck).sort((a, b) => a - b);
+  const leadMedian = lead[Math.floor(lead.length / 2)];
   return (
     <div className="tiles">
       <div className="tile">
@@ -214,14 +316,14 @@ function Tiles() {
         <div className="d">on their own 2-year window</div>
       </div>
       <div className="tile">
-        <div className="k">Champion</div>
-        <div className="v" style={{color: "var(--gold)"}}>{pct1(champ.ret)}</div>
-        <div className="d">{champ.name} (vs {pct1(champ.bh)} hold)</div>
+        <div className="k">Beat it in 3+ of 5 eras</div>
+        <div className="v">{steady.length} <span style={{fontSize: "14px", color: "var(--ink-3)"}}>of {rows.length}</span></div>
+        <div className="d">the harder test: five different markets</div>
       </div>
       <div className="tile">
-        <div className="k">Smallest drawdown</div>
-        <div className="v">{safest.dd.toFixed(1)}%</div>
-        <div className="d">{safest.name}</div>
+        <div className="k">Drawdown breakers vs luck</div>
+        <div className="v" style={{color: "var(--accent)"}}>{leadMedian.toFixed(0)}<span style={{fontSize: "14px"}}>th pct</span></div>
+        <div className="d">median of {lead.length} rules vs random-alarm controls; some coins helped build them</div>
       </div>
     </div>
   );
@@ -245,7 +347,7 @@ function Scatter() {
   const xTicks = [-80, -60, -40, -20, 0];
   const yTicks = [-80, -40, 0, 40];
   // Only a few dots get permanent labels; the rest speak through the tooltip.
-  const labeled = new Set(["Circuit Breaker Hold", "Belt and Suspenders", "Weekday Hold Mon-Fri", "Donchian Breakout 20/10"]);
+  const labeled = new Set(["Circuit Breaker Hold", "Belt and Suspenders", "Weekday Hold Mon-Fri", "Drawdown Breaker 15%/30d + 10d clock", "Donchian Breakout 20/10"]);
 
   return (
     <div className="card">
@@ -254,7 +356,8 @@ function Scatter() {
       <div className="legend">
         <span><span className="sw" style={{background: "var(--pos)"}}></span>beat its benchmark</span>
         <span><span className="sw" style={{background: "transparent", border: "2px solid var(--neg)", borderRadius: "50%"}}></span>trailed it</span>
-        <span><span className="sw" style={{background: "var(--gold)"}}></span>champion</span>
+        <span><span className="sw" style={{background: "var(--gold)"}}></span>original champion</span>
+        <span><span className="sw" style={{background: "var(--accent)"}}></span>drawdown-breaker family</span>
       </div>
       <div className="scatterwrap">
         <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Scatter plot of max drawdown versus total return for all strategies">
@@ -277,8 +380,10 @@ function Scatter() {
           {/* dots - drawn after the grid so they sit on top */}
           {rows.map(r => {
             const cx = x(r.dd), cy = y(r.ret);
-            const fill = r.champ ? "var(--gold)" : r.beat ? "var(--pos)" : "none";
-            const stroke = r.beat || r.champ ? "var(--surface)" : "var(--neg)";
+            // marked rows (champion / breaker family) get their own colour; otherwise green = beat, hollow red = trailed
+            const mc = markColor(r);
+            const fill = mc || (r.beat ? "var(--pos)" : "none");
+            const stroke = mc || r.beat ? "var(--surface)" : "var(--neg)";
             return (
               <g key={r.name}
                  onMouseEnter={() => setTip({ row: r, px: (cx / W) * 100, py: (cy / H) * 100 })}
@@ -306,6 +411,8 @@ function Scatter() {
             <div className="row"><span>Buy &amp; hold</span><span>{pct(tip.row.bh)}</span></div>
             <div className="row"><span>Max drawdown</span><span>{tip.row.dd.toFixed(2)}%</span></div>
             <div className="row"><span>Trades / win rate</span><span>{tip.row.trades} / {tip.row.win}%</span></div>
+            <div className="row"><span>Beat hold in eras</span><span>{tip.row.erasBeat} of 5</span></div>
+            <div className="row"><span>Luck percentile</span><span>{tip.row.luck.toFixed(0)}th</span></div>
             <div className="idea">{tip.row.idea}</div>
           </div>
         )}
@@ -321,7 +428,11 @@ function Scatter() {
    the |excess| as a share of the biggest value on either side.
 ============================================================================ */
 function ExcessBars() {
-  const sorted = [...rows].sort((a, b) => b.excess - a.excess);
+  const [all, setAll] = useState(false);     // false = show only the best and worst few
+  const full = [...rows].sort((a, b) => b.excess - a.excess);
+  // Collapsed view: top 7 and bottom 7. Change SHOW to see more/fewer in that view.
+  const SHOW = 7;
+  const sorted = all ? full : [...full.slice(0, SHOW), ...full.slice(-SHOW)];
   const maxAbs = Math.max(...rows.map(r => Math.abs(r.excess))); // scales both sides
 
   return (
@@ -333,11 +444,14 @@ function ExcessBars() {
         <span><span className="sw" style={{background: "var(--neg)"}}></span>destroyed value</span>
       </div>
       <div className="bars">
-        {sorted.map(r => {
+        {sorted.map((r, i) => {
           const half = (Math.abs(r.excess) / maxAbs) * 50; // % of the track, max 50 (one side)
           return (
-            <div className="barrow" key={r.name} title={`${r.name}: ${pct(r.ret)} vs ${pct(r.bh)} hold`}>
-              <span className="name">{r.champ && <span className="crown">&#9733; </span>}{r.name}</span>
+            <React.Fragment key={r.name}>
+            {/* in the collapsed view, a thin divider marks the gap between best and worst */}
+            {!all && i === SHOW && <div className="gapnote">&hellip; {full.length - 2 * SHOW} more in between &hellip;</div>}
+            <div className="barrow" title={`${r.name}: ${pct(r.ret)} vs ${pct(r.bh)} hold`}>
+              <span className="name">{markColor(r) && <span className="crown" style={{color: markColor(r)}}>&#9733; </span>}{r.name}</span>
               <span className="track">
                 <span className={"bar" + (r.excess < 0 ? " neg" : "")} style={{
                   background: r.excess >= 0 ? "var(--pos)" : "var(--neg)",
@@ -347,9 +461,98 @@ function ExcessBars() {
               </span>
               <span className="val" style={{color: r.excess >= 0 ? "var(--pos)" : "var(--neg)"}}>{pct1(r.excess)}</span>
             </div>
+            </React.Fragment>
           );
         })}
       </div>
+      <button className="more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${full.length}`}</button>
+    </div>
+  );
+}
+
+/* ============================================================================
+   Five market eras - the harder test. Each strategy is re-run on five fixed
+   BTC windows (ERA_NAMES). A cell is green when the strategy beat simply
+   holding BTC in that era, red when it trailed. The last column counts the
+   greens. Sorted by that count; "Show all" reveals the rest.
+   The grey row under the header is buy & hold itself, for scale.
+============================================================================ */
+function EraGrid() {
+  const [all, setAll] = useState(false);
+  const sorted = [...rows].sort((a, b) => b.erasBeat - a.erasBeat || b.luck - a.luck);
+  const shown = all ? sorted : sorted.slice(0, 14);   // change 14 to show more by default
+  const hold = rows[0].ebh;                            // buy & hold per era (same for every row)
+  const fmt = n => (n > 0 ? "+" : "") + Math.round(n) + "%";
+  return (
+    <div className="card">
+      <h2>Five different markets</h2>
+      <p className="hint">Each rule re-run on five fixed BTC eras. Green = beat holding in that era. A rule that wins one era and loses four was lucky once.</p>
+      <div className="tablescroll">
+        <div style={{display: "grid", gap: "3px", minWidth: "520px"}}>
+          <div className="erarow head">
+            <span>Strategy</span>
+            {ERA_NAMES.map(n => <span key={n} style={{textAlign: "right"}}>{n}</span>)}
+            <span style={{textAlign: "right"}}>Beat</span>
+          </div>
+          <div className="erarow hold">
+            <span className="nm">Buy &amp; hold BTC</span>
+            {hold.map((h, i) => <span key={i} className="cell">{fmt(h)}</span>)}
+            <span></span>
+          </div>
+          {shown.map(r => (
+            <div className="erarow" key={r.name} title={r.name}>
+              <span className="nm" style={markColor(r) ? {color: markColor(r), fontWeight: 600} : null}>{markColor(r) && "★ "}{r.name}</span>
+              {r.eras.map((e, i) => (
+                <span key={i} className={"cell " + (e > r.ebh[i] ? "pos" : "neg")}>{fmt(e)}</span>
+              ))}
+              <span className="cnt">{r.erasBeat}/5</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <button className="more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${sorted.length}`}</button>
+    </div>
+  );
+}
+
+/* ============================================================================
+   Luck check. A rule built the same way as the breakers (invested by default,
+   alarms, sit out 10 days) gets SOME protection even if its alarms are pure
+   dice. So each rule's score (share of buy & hold's gains kept in rising
+   markets minus share of its losses taken in falling ones) is ranked against
+   hundreds of random-alarm controls. The bar is the percent of controls it
+   beat; the dark tick marks 95% (hard to tell from luck below that line).
+   Caveat shown in the card: the coins include ones used to build some rules.
+============================================================================ */
+function LuckCheck() {
+  const [all, setAll] = useState(false);
+  const sorted = [...rows].sort((a, b) => b.luck - a.luck);
+  const shown = all ? sorted : sorted.slice(0, 12);   // change 12 to show more by default
+  return (
+    <div className="card">
+      <h2>Luck check</h2>
+      <p className="hint">
+        Each rule scored on BTC's five eras plus {LUCK_INFO.coins} other coins (rising and falling stretches), then ranked among random-alarm controls
+        (alarms that are pure dice). The dark tick is 95%. Some of these coins helped shape the rules, so treat high scores as
+        "worth testing further", not proof. Read it beside the eras grid: Winter Hold tops this list yet lost money in the last two years.
+      </p>
+      <div className="legend">
+        <span><span className="sw" style={{background: "var(--accent)"}}></span>drawdown-breaker family</span>
+        <span><span className="sw" style={{background: "var(--ink-3)"}}></span>everything else</span>
+      </div>
+      <div className="bars">
+        {shown.map(r => (
+          <div className="luckrow" key={r.name} title={`${r.name}: up capture ${r.up.toFixed(2)}, down capture ${r.down.toFixed(2)}`}>
+            <span className="nm" style={markColor(r) ? {color: markColor(r)} : null}>{r.name}</span>
+            <span className="ltrack">
+              <span className="lfill" style={{width: r.luck + "%", background: markColor(r) || "var(--ink-3)"}}></span>
+              <span className="p95" style={{left: "95%"}}></span>
+            </span>
+            <span className="lv">{r.luck.toFixed(0)}</span>
+          </div>
+        ))}
+      </div>
+      <button className="more" onClick={() => setAll(!all)}>{all ? "Show fewer" : `Show all ${sorted.length}`}</button>
     </div>
   );
 }
@@ -372,6 +575,8 @@ function ResultsTable() {
     { key: "trades", label: "Trades" },
     { key: "win",    label: "Win %" },
     { key: "dd",     label: "Max DD" },
+    { key: "erasBeat", label: "Eras beat" },   // of the 5 fixed BTC eras
+    { key: "luck",   label: "Luck %" },        // percent of random-alarm controls beaten
   ];
 
   const toggle = key => {
@@ -414,15 +619,17 @@ function ResultsTable() {
           </thead>
           <tbody>
             {view.map(r => (
-              <tr key={r.name} className={r.champ ? "champ" : ""}>
-                <td className="num">{r.date}</td>
-                <td className="strat">{r.champ && "★ "}{r.name}</td>
+              <tr key={r.name}>
+                <td className="num">{r.mmdd}</td>
+                <td className="strat" style={markColor(r) ? {color: markColor(r), fontWeight: 600} : null}>{markColor(r) && "★ "}{r.name}</td>
                 <td className="num"><span className={"chip " + (r.ret >= 0 ? "pos" : "neg")}>{pct(r.ret)}</span></td>
                 <td className="num">{pct(r.bh)}</td>
                 <td className="num" style={{color: r.beat ? "var(--pos)" : "var(--neg)", fontWeight: 600}}>{pct1(r.excess)}</td>
                 <td className="num">{r.trades}</td>
                 <td className="num">{r.win}%</td>
                 <td className="num">{r.dd.toFixed(1)}%</td>
+                <td className="num">{r.erasBeat}/5</td>
+                <td className="num">{r.luck.toFixed(0)}</td>
                 <td className="idea">{r.idea}</td>
               </tr>
             ))}
@@ -441,7 +648,7 @@ function App() {
     <React.Fragment>
       <header className="lab">
         <h1>KalshiBTC Strategy Lab</h1>
-        <span className="asof">27 daily backtests &middot; Sep 17 &ndash; Oct 14, 2026</span>
+        <span className="asof">{rows.length} daily backtests &middot; Sep 17 &ndash; {new Date(AS_OF + "T00:00:00").toLocaleDateString("en-US", {month: "short", day: "numeric", year: "numeric"})}</span>
         <p className="sub">
           One new BTC trading strategy invented and backtested every day against ~2 years of
           daily Coinbase data ($10,000 start, all-in/all-out at the close, 0.6% fee per side).
@@ -451,16 +658,22 @@ function App() {
       <Tiles />
       <div className="charts">
         <Scatter />
+        <EraGrid />
+        <LuckCheck />
         <ExcessBars />
         <ResultsTable />
       </div>
       <div className="lessons">
-        <h2>What 26 experiments taught the lab</h2>
+        {/* The lessons are plain text: edit them here as the lab learns more. */}
+        <h2>What {rows.length} experiments taught the lab</h2>
         <ol>
           <li><b>Fees decide more than signals.</b> Every strategy trading weekly or faster lost; the weekday test won 54% of its trades and still dropped 74%.</li>
-          <li><b>Stay invested by default.</b> Only strategies that hold BTC and make the rare move an <i>exit</i> beat holding; waiting in cash for a signal loses the opportunity war.</li>
-          <li><b>One good backtest means little.</b> Donchian 20/10 scored +40% while the same idea at 55/20 lost 29%; always test the neighbors and a second era.</li>
-          <li><b>The only edge that replicated:</b> crash days cluster. Selling after a -5% day and waiting out a fixed 10 days beat holding in 2024-26 <i>and</i> on unseen 2020-22 data, and survived five "improvements" that all made it worse.</li>
+          <li><b>Stay invested by default.</b> Only rules that hold BTC and make the rare move an <i>exit</i> ever kept up with holding; waiting in cash for a signal loses.</li>
+          <li><b>One good backtest means little.</b> Donchian 20/10 scored +40% while the same idea at 55/20 lost 29%; the same 50-day rule swung from +19% to -23% depending only on the weekday it was checked.</li>
+          <li><b>The original champion did not hold up.</b> Circuit Breaker Hold (sell after a -5% day, wait 10 days) made +483% on 2020-22, but it is a narrow peak: only 11 of 30 nearby settings beat holding in 2+ of 4 eras, and on coins it was never tuned on it is close to luck. An earlier version of this page called its edge replicated; that was wrong.</li>
+          <li><b>Luck needs a yardstick.</b> Rules shaped like the champion get partial protection even when their alarms are dice, so every score here is ranked against random-alarm controls instead of against zero.</li>
+          <li><b>What is left standing:</b> the drawdown-breaker family (sell when the close is 10-15% below its 30-day peak, wait 10 days). On coins never used to pick it, the 15% rule kept roughly 83% of holding's growth in rising markets and took about 10% of the loss in falling ones. That is suggestive, not confirmed, and it does not beat buy &amp; hold on raw return.</li>
+          <li><b>Read the luck score with the return.</b> Calendar rules, candle patterns, oscillators and volume rules mostly lost to holding and scored at or below luck. A few still scored high on the luck check (Winter Hold, Donchian 55/20) while losing money outright, so a high luck score alone is never a reason to trade a rule.</li>
         </ol>
       </div>
     </React.Fragment>

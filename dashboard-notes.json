@@ -1,0 +1,300 @@
+{
+ "SMA Crossover 10/30": {
+  "family": "trend",
+  "note": "Buy when the 10-day average crosses above the 30-day, sell when it crosses back below."
+ },
+ "RSI Mean Reversion 30/55": {
+  "family": "mean-rev",
+  "note": "Buy panic dips (RSI < 30), sell the recovery (RSI > 55)."
+ },
+ "Donchian Breakout 20/10": {
+  "family": "breakout",
+  "note": "Turtle momentum: buy a 20-day-high close, sell a 10-day-low close. Later shown to be parameter luck."
+ },
+ "Volume Surge 1.5x/20": {
+  "family": "volume",
+  "note": "Buy up-days on 1.5x average volume, sell down-days on surging volume. Volume spikes mark tops as often as starts."
+ },
+ "Vol Regime Hybrid": {
+  "family": "combo",
+  "note": "Quiet market: buy RSI dips. Loud market: Donchian breakouts. Four documented iterations; dip-buying never added value."
+ },
+ "Squeeze Breakout": {
+  "family": "vol",
+  "note": "Only buy breakouts erupting from low-volatility squeezes. Too picky: 4 signals in 2 years, all fakeouts."
+ },
+ "Absolute Momentum 90d": {
+  "family": "momentum",
+  "note": "Hold while price is above its level 90 days ago. Too slow for V-shaped corrections: sold bottoms, re-bought higher."
+ },
+ "Weekday Hold Mon-Fri": {
+  "family": "calendar",
+  "note": "Hold Mon-Fri, cash on weekends. Won 54% of weeks and still got wiped out by fees on 103 trades."
+ },
+ "Donchian Breakout 55/20": {
+  "family": "breakout",
+  "note": "Same turtle idea, slower windows. The 70-point swing vs 20/10 proved the champion's edge was parameter luck."
+ },
+ "Donchian Ensemble 5x": {
+  "family": "breakout",
+  "note": "Five Donchian systems vote. Averaging the parameter neighborhood: positive but far below holding."
+ },
+ "Walk-Forward Donchian": {
+  "family": "breakout",
+  "note": "Every 30 days adopt the recently-best Donchian pair. Recent winners did not stay winners."
+ },
+ "Trend Committee 2-of-3": {
+  "family": "combo",
+  "note": "SMA, Donchian and momentum vote. All three are trend followers, so they got fooled together."
+ },
+ "Circuit Breaker Hold": {
+  "family": "breaker",
+  "mark": "champ",
+  "note": "The original champion: long by default, sell after a -5% day, sit out 10 days. Strong on BTC (+483% vs +130% on 2020-22) but a narrow peak on its settings, and near luck level on coins it was never tuned on."
+ },
+ "Breaker + Rebound Re-entry": {
+  "family": "breaker",
+  "note": "Champion plus early re-entry on a +5% day. Dead-cat bounces made it worse than the plain breaker."
+ },
+ "Red Streak Reversal 4/2": {
+  "family": "mean-rev",
+  "note": "Buy the 4th straight red day, sell after 2 green days. Real bounce signal, eaten by fees and missed rallies."
+ },
+ "Chandelier Exit 3xATR": {
+  "family": "trend",
+  "note": "Volatility-scaled trailing stop. Common exits bleed; the breaker's rare exits preserve."
+ },
+ "Drawdown Bargain 25/5": {
+  "family": "mean-rev",
+  "note": "Buy only 25%-off corrections, sell the full recovery. Perfect signal, wrong default posture: cash by default loses."
+ },
+ "Euphoria Breaker": {
+  "family": "breaker",
+  "note": "The champion's mirror: sell after +5% days. Failed badly, proving the breaker edge is crash-specific."
+ },
+ "MACD Crossover 12/26/9": {
+  "family": "trend",
+  "note": "The EMA cousin of the SMA crossover. Faster signals = twice the trades = twice the whipsaw."
+ },
+ "Breaker Ensemble 3x": {
+  "family": "breaker",
+  "note": "Three breakers (-4/-5/-6%) vote. Confirms the champion's mechanism doesn't hinge on one magic number."
+ },
+ "Calm-Sensing Breaker": {
+  "family": "breaker",
+  "note": "Re-enter when the market measurably calms instead of a fixed clock. Collapsed out-of-sample: calm lulls appear mid-storm."
+ },
+ "Winter Hold Oct-Mar": {
+  "family": "calendar",
+  "note": "'Sell in May' for crypto. Scored +305% on 2020-22, then lost money in the last two years: seasonality is noise without a mechanism."
+ },
+ "200-Day Line": {
+  "family": "trend",
+  "note": "Hold above the 200-day average, cash below. Trails on return but the 2nd-smallest drawdown tested: slow, cheap crash insurance."
+ },
+ "Belt and Suspenders": {
+  "family": "combo",
+  "note": "200-day line + circuit breaker stacked. Among the smallest BTC drawdowns on the board, but on fresh coins it scores at luck level: its value is BTC-specific."
+ },
+ "Thrifty Breaker": {
+  "family": "breaker",
+  "note": "Champion plus 'never buy back above my exit price'. Anchoring cost ~17 points: prices that run away don't come back."
+ },
+ "Hammer Reversal": {
+  "family": "pattern",
+  "note": "Buy textbook hammer candles, hold 10 days. A 52% coin flip; candle shapes carried no information."
+ },
+ "Storm Rider": {
+  "family": "breaker",
+  "note": "The champion's complement: hold ONLY the 10-day post-crash windows the breaker avoids. Lost 23% while the market gained 23% - direct proof those windows destroy money."
+ },
+ "Weekly Breaker": {
+  "family": "breaker",
+  "note": "The champion one timescale up (-15% trailing week). Very few trades, so too little evidence to trust."
+ },
+ "Green Streak Momentum 3/2": {
+  "family": "momentum",
+  "note": "The mirror of the red-streak rule. 35 trades of fee drag: buying strength loses."
+ },
+ "OBV Flow 20": {
+  "family": "volume",
+  "note": "Cumulative volume flow is the up/down sequence in a volume costume. 45 trades, 20% winners."
+ },
+ "Stochastic 14,3 20/80": {
+  "family": "mean-rev",
+  "note": "The last classic oscillator. Another buy-weakness rule eaten by fees and missed rallies."
+ },
+ "Coin Flip Control": {
+  "family": "control",
+  "note": "Seeded dice with the champion's trade profile. Pure luck lands anywhere on the board: the yardstick for every other row."
+ },
+ "Wick Breaker": {
+  "family": "breaker",
+  "note": "Trigger on the intraday low instead of the close. Looked fine in-sample, then collapsed out-of-sample: the close is the filter."
+ },
+ "Keltner Channel 20/2x10": {
+  "family": "trend",
+  "note": "The third classic channel rule. Neighboring settings trailed holding too: a structural loser."
+ },
+ "Ichimoku Cloud 9/26/52": {
+  "family": "trend",
+  "note": "Famous Japanese trend system. Cuts drawdown but pays in missed upside; no setting beat holding."
+ },
+ "Quiet Market Hold 10d/4%": {
+  "family": "vol",
+  "note": "Volatility as the only signal. Realized vol is a lagging alarm: it sells after the crash."
+ },
+ "Round Number Grid $10k": {
+  "family": "pattern",
+  "note": "Psychological price levels. 39 trades inside ordinary noise cost 42%."
+ },
+ "Turn-of-Month Hold 28th-3rd": {
+  "family": "calendar",
+  "note": "Day-of-month calendar effect. The half-month pattern flipped sign out of sample: noise."
+ },
+ "NR7 Breakout 7/5/10": {
+  "family": "breakout",
+  "note": "Narrow-range 'coiled spring'. Compression predicts a big move, not its direction; 52 trades."
+ },
+ "Rubber Band 50d/10%": {
+  "family": "mean-rev",
+  "note": "Buy 10% below the 50-day average. 0% winners: falling prices keep falling."
+ },
+ "Higher Lows 20d": {
+  "family": "trend",
+  "note": "Trend defined by a rising floor. It exits as late as an average-based filter."
+ },
+ "Parabolic SAR 0.02/0.2": {
+  "family": "trend",
+  "note": "Wilder's accelerating stop. The classic setting whipsaws; slower settings looked better but were era-dependent."
+ },
+ "Patient SAR 0.01/0.1": {
+  "family": "trend",
+  "note": "Half of Wilder's acceleration, declared in advance. Beat holding in 3 of the 5 BTC eras, but one huge era (2017-19) carries it."
+ },
+ "Relative Breaker 2.5 sigma": {
+  "family": "breaker",
+  "note": "Breaker trigger scaled to volatility instead of a fixed -5%. The fixed -5% did better in most BTC eras."
+ },
+ "Breaker + Patient SAR": {
+  "family": "combo",
+  "note": "Belt and Suspenders with a faster trend alarm. More round-trips, more fees, no better protection."
+ },
+ "High Proximity 180d/20%": {
+  "family": "momentum",
+  "note": "The 52-week-high anomaly. It is a cross-sectional effect; a single coin can only be held or not."
+ },
+ "Dip in Uptrend 100d/RSI40": {
+  "family": "mean-rev",
+  "note": "Dip-buying gated by a trend filter. Lower drawdowns but tiny returns: out of the market too often."
+ },
+ "Chaikin Money Flow 20": {
+  "family": "volume",
+  "note": "Volume weighted by where the close landed. Good in the trendy old eras, bad in the choppy current one, like every momentum rule."
+ },
+ "Efficiency Ratio Gate 20/0.3": {
+  "family": "momentum",
+  "note": "Trust momentum only when the market is trending. The gate cuts chop losses but cannot create a trend to ride."
+ },
+ "Chop Harvester BB20/2 ER<0.25": {
+  "family": "mean-rev",
+  "note": "Mean reversion only in choppy markets. Helps in calm windows, loses 26-41% in the trendy 2017-19 and 2020-22 eras: a one-regime tool."
+ },
+ "Halving Cycle Hold 365d": {
+  "family": "calendar",
+  "note": "Hold a year after each halving. Only three halvings in the data: folklore, not evidence."
+ },
+ "Breaker + Downtrend Alarm": {
+  "family": "combo",
+  "note": "Second alarm for clean slides. It rang 32-42 times in the wild eras and did no better than the plain breaker."
+ },
+ "Fibonacci Retracement 61.8%": {
+  "family": "pattern",
+  "note": "Chart folklore made mechanical. 38.2%, 50% and 78.6% perform no differently: no mechanism."
+ },
+ "Sunday Check 50d": {
+  "family": "trend",
+  "note": "The same 50-day rule checked weekly. The weekday you check on swung the result from +19% (Wednesday) to -23% (Sunday): low-trade results are timing luck."
+ },
+ "Phase Ensemble 7x 50d": {
+  "family": "trend",
+  "note": "Seven weekday checkers vote. Removes the check-day lottery and adds no edge."
+ },
+ "Breaker Neighbor 6%/15d": {
+  "family": "breaker",
+  "note": "The champion's settings moved one step. Its edge is a narrow peak: only 11 of 30 neighboring cells beat holding in 2+ of 4 eras."
+ },
+ "Autocorrelation Regime 40d": {
+  "family": "vol",
+  "note": "Momentum-versus-reversal switch. The sign of the effect flips between eras: no information."
+ },
+ "Three-Day Breaker -8%": {
+  "family": "breaker",
+  "note": "Breaker on a 3-day drop. No better than the one-day trigger."
+ },
+ "Volume-Confirmed Breakout 20/10": {
+  "family": "breakout",
+  "note": "Donchian plus a volume filter. Breakouts already come on volume, so it changes almost nothing."
+ },
+ "Drift t-Stat 60d (1/0)": {
+  "family": "momentum",
+  "note": "A trend bigger than its own noise. Looked like a plateau; a fifth era did not confirm it."
+ },
+ "Drift Committee 30/60/120": {
+  "family": "momentum",
+  "note": "Three windows vote. Adds nothing: the 2023-24 era beat every timing rule."
+ },
+ "Golden Cross 50/200": {
+  "family": "trend",
+  "note": "The most-quoted trend cross. The death cross fires late, so it gives back much of each fall."
+ },
+ "Two-Strike Breaker": {
+  "family": "breaker",
+  "note": "Exit only when -5% days cluster. Waiting for more evidence costs the protection the breaker exists for."
+ },
+ "Cost-Basis Line 90d VWAP": {
+  "family": "trend",
+  "note": "Volume-weighted average against a plain average. The effect flips sign with the window length: noise."
+ },
+ "Fast Trailing Stop 30d 15/7": {
+  "family": "drawdown",
+  "note": "Exit 15% below the 30-day peak, re-enter within 7%. A top scorer on the luck test across coins.",
+  "mark": "lead"
+ },
+ "Drawdown Breaker 15%/30d + 10d clock": {
+  "family": "drawdown",
+  "note": "Reference rule of the best-supported family: the 15%-below-30-day-peak breaker lands in the 92nd-95th percentile of random breakers on coins it was never tuned on.",
+  "mark": "lead"
+ },
+ "Tight Drawdown Breaker 10%/30d + 10d clock": {
+  "family": "drawdown",
+  "note": "The same family at a 10% trip line. Same shape as the 15% parent; see its luck score and era columns.",
+  "mark": "lead"
+ },
+ "Vol-Scaled Breaker 0.75sd x sqrt30 + 10d clock": {
+  "family": "drawdown",
+  "note": "Trigger scaled to volatility. Strong in-sample, weaker on a second set of fresh coins: selection luck is part of its score."
+ },
+ "Vol-Scaled Belt and Suspenders": {
+  "family": "combo",
+  "note": "200-day line plus the scaled breaker. Lands between its two parents and beats neither."
+ },
+ "Deep Bear Exit -50% / 100d re-entry": {
+  "family": "drawdown",
+  "note": "Leave only for catastrophes. Keeps the upside but avoids almost none of the damage: -50% is crossed after most of the loss."
+ },
+ "Random Breaker Control": {
+  "family": "control",
+  "note": "Zero-information alarms with the champion's shape. A distribution of 300 of these is the luck yardstick for the breaker family."
+ },
+ "Drawdown Alarm Vote 2-of-3": {
+  "family": "drawdown",
+  "note": "Vote of the 10%, 15% and volatility-scaled drawdown alarms. Removes setting luck; the three alarms are nearly one signal.",
+  "mark": "lead"
+ },
+ "Trend-Gated Drawdown Breaker 15%/30d": {
+  "family": "drawdown",
+  "note": "Re-enter only above the 20-day average. No improvement: the trip line matters, not the re-entry.",
+  "mark": "lead"
+ }
+}
