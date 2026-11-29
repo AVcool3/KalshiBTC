@@ -59,14 +59,22 @@ jobs:
         run: node scripts/autocommit.js
 
       # --- Step 4: Commit and push the changes ------------------------------
-      # We configure a bot identity for the commit, then only commit if the
-      # script actually changed something (otherwise `git commit` would fail
-      # on an empty change set).
+      # We configure the commit identity, then only commit if the script
+      # actually changed something (otherwise `git commit` would fail on an
+      # empty change set).
+      #
+      # WHY THE IDENTITY MATTERS: GitHub only draws a commit on your profile's
+      # contribution graph when its author email is connected to your account.
+      # A bot email ("github-actions[bot]") is not, so those commits never
+      # showed up. We use the account's own GitHub-provided noreply address
+      # (<account id>+<username>@users.noreply.github.com), which always counts
+      # and keeps your real email private. To use another account, change the
+      # two config lines below.
       - name: Commit and push if there are changes
         run: |
           # Identity that will show up as the commit author on GitHub
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "AVcool3"
+          git config user.email "113698786+AVcool3@users.noreply.github.com"
 
           # Stage everything the script touched
           git add -A
