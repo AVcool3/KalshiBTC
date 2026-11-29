@@ -1,0 +1,48 @@
+{"date":"2026-10-12","close":81742.5,"dailyReturnPct":-2.31,"vol10dPct":1.49,"action":"buy","reason":"all clear - default state is invested","position":"btc","cooldownLeft":0,"paperEquity":9940}
+{"date":"2026-10-13","close":83101.99,"dailyReturnPct":1.66,"vol10dPct":1.6,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":10105.32}
+{"date":"2026-10-14","close":81566.29,"dailyReturnPct":-1.85,"vol10dPct":1.48,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9918.57}
+{"date":"2026-10-15","close":82131.46,"dailyReturnPct":0.69,"vol10dPct":1.52,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9987.3}
+{"date":"2026-10-16","close":81500.04,"dailyReturnPct":-0.77,"vol10dPct":1.52,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9910.52}
+{"date":"2026-10-17","close":81378.21,"dailyReturnPct":-0.15,"vol10dPct":1.34,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9895.7}
+{"date":"2026-10-18","close":82006.85,"dailyReturnPct":0.77,"vol10dPct":1.24,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9972.15}
+{"date":"2026-10-19","close":81837.69,"dailyReturnPct":-0.21,"vol10dPct":1.19,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9951.58}
+{"date":"2026-10-20","close":82938.26,"dailyReturnPct":1.34,"vol10dPct":1.26,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":10085.41}
+{"date":"2026-10-21","close":84024.67,"dailyReturnPct":1.31,"vol10dPct":1.29,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":10217.51}
+{"date":"2026-10-22","close":81307.16,"dailyReturnPct":-3.23,"vol10dPct":1.48,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9887.06}
+{"date":"2026-10-23","close":81078.04,"dailyReturnPct":-0.28,"vol10dPct":1.37,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9859.2}
+{"date":"2026-10-24","close":80769.67,"dailyReturnPct":-0.38,"vol10dPct":1.26,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9821.7}
+{"date":"2026-10-25","close":80053.16,"dailyReturnPct":-0.89,"vol10dPct":1.25,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9734.57}
+{"date":"2026-10-26","close":80008.79,"dailyReturnPct":-0.06,"vol10dPct":1.24,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9729.18}
+{"date":"2026-10-27","close":80799.51,"dailyReturnPct":0.99,"vol10dPct":1.29,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9825.33}
+{"date":"2026-10-28","close":81249.31,"dailyReturnPct":0.56,"vol10dPct":1.27,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9880.03}
+{"date":"2026-10-29","close":77780.33,"dailyReturnPct":-4.27,"vol10dPct":1.79,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9458.19}
+{"date":"2026-10-30","close":77180.42,"dailyReturnPct":-0.77,"vol10dPct":1.68,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9385.24}
+{"date":"2026-10-31","close":77423.98,"dailyReturnPct":0.32,"vol10dPct":1.59,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9414.86}
+{"date":"2026-11-01","close":78230.55,"dailyReturnPct":1.04,"vol10dPct":1.45,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9512.94}
+{"date":"2026-11-02","close":76674.13,"dailyReturnPct":-1.99,"vol10dPct":1.52,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9323.68}
+{"date":"2026-11-03","close":77336.75,"dailyReturnPct":0.86,"vol10dPct":1.58,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9404.25}
+{"date":"2026-11-04","close":80428.31,"dailyReturnPct":4,"vol10dPct":2.05,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":9780.19}
+{"date":"2026-11-05","close":75969.06,"dailyReturnPct":-5.54,"vol10dPct":2.65,"action":"sell","reason":"circuit breaker: -5.54% day","position":"cash","cooldownLeft":10,"paperEquity":9182.51}
+{"date":"2026-11-06","close":75731.04,"dailyReturnPct":-0.31,"vol10dPct":2.61,"action":"hold","reason":"cooling down, 9 day(s) left","position":"cash","cooldownLeft":9,"paperEquity":9182.51}
+{"date":"2026-11-07","close":75753.96,"dailyReturnPct":0.03,"vol10dPct":2.59,"action":"hold","reason":"cooling down, 8 day(s) left","position":"cash","cooldownLeft":8,"paperEquity":9182.51}
+{"date":"2026-11-08","close":74754.08,"dailyReturnPct":-1.32,"vol10dPct":2.32,"action":"hold","reason":"cooling down, 7 day(s) left","position":"cash","cooldownLeft":7,"paperEquity":9182.51}
+{"date":"2026-11-09","close":75259.28,"dailyReturnPct":0.68,"vol10dPct":2.33,"action":"hold","reason":"cooling down, 6 day(s) left","position":"cash","cooldownLeft":6,"paperEquity":9182.51}
+{"date":"2026-11-10","close":73697.87,"dailyReturnPct":-2.07,"vol10dPct":2.39,"action":"hold","reason":"cooling down, 5 day(s) left","position":"cash","cooldownLeft":5,"paperEquity":9182.51}
+{"date":"2026-11-11","close":73927.63,"dailyReturnPct":0.31,"vol10dPct":2.35,"action":"hold","reason":"cooling down, 4 day(s) left","position":"cash","cooldownLeft":4,"paperEquity":9182.51}
+{"date":"2026-11-12","close":71369.9,"dailyReturnPct":-3.46,"vol10dPct":2.48,"action":"hold","reason":"cooling down, 3 day(s) left","position":"cash","cooldownLeft":3,"paperEquity":9182.51}
+{"date":"2026-11-13","close":68236.54,"dailyReturnPct":-4.39,"vol10dPct":2.65,"action":"hold","reason":"cooling down, 2 day(s) left","position":"cash","cooldownLeft":2,"paperEquity":9182.51}
+{"date":"2026-11-14","close":64118.79,"dailyReturnPct":-6.03,"vol10dPct":2.37,"action":"hold","reason":"crash day while already in cash (-6.03%) - cooldown restarted","position":"cash","cooldownLeft":10,"paperEquity":9182.51}
+{"date":"2026-11-15","close":65315.35,"dailyReturnPct":1.87,"vol10dPct":2.37,"action":"hold","reason":"cooling down, 9 day(s) left","position":"cash","cooldownLeft":9,"paperEquity":9182.51}
+{"date":"2026-11-16","close":64816.79,"dailyReturnPct":-0.76,"vol10dPct":2.35,"action":"hold","reason":"cooling down, 8 day(s) left","position":"cash","cooldownLeft":8,"paperEquity":9182.51}
+{"date":"2026-11-17","close":64873.18,"dailyReturnPct":0.09,"vol10dPct":2.36,"action":"hold","reason":"cooling down, 7 day(s) left","position":"cash","cooldownLeft":7,"paperEquity":9182.51}
+{"date":"2026-11-18","close":62981.71,"dailyReturnPct":-2.92,"vol10dPct":2.39,"action":"hold","reason":"cooling down, 6 day(s) left","position":"cash","cooldownLeft":6,"paperEquity":9182.51}
+{"date":"2026-11-19","close":61913.23,"dailyReturnPct":-1.7,"vol10dPct":2.26,"action":"hold","reason":"cooling down, 5 day(s) left","position":"cash","cooldownLeft":5,"paperEquity":9182.51}
+{"date":"2026-11-20","close":58814.99,"dailyReturnPct":-5,"vol10dPct":2.45,"action":"hold","reason":"crash day while already in cash (-5.00%) - cooldown restarted","position":"cash","cooldownLeft":10,"paperEquity":9182.51}
+{"date":"2026-11-21","close":60086,"dailyReturnPct":2.16,"vol10dPct":2.69,"action":"hold","reason":"cooling down, 9 day(s) left","position":"cash","cooldownLeft":9,"paperEquity":9182.51}
+{"date":"2026-11-22","close":61163.01,"dailyReturnPct":1.79,"vol10dPct":2.86,"action":"hold","reason":"cooling down, 8 day(s) left","position":"cash","cooldownLeft":8,"paperEquity":9182.51}
+{"date":"2026-11-23","close":61189.97,"dailyReturnPct":0.04,"vol10dPct":2.72,"action":"hold","reason":"cooling down, 7 day(s) left","position":"cash","cooldownLeft":7,"paperEquity":9182.51}
+{"date":"2026-11-24","close":59740.87,"dailyReturnPct":-2.37,"vol10dPct":2.22,"action":"hold","reason":"cooling down, 6 day(s) left","position":"cash","cooldownLeft":6,"paperEquity":9182.51}
+{"date":"2026-11-25","close":60383.51,"dailyReturnPct":1.08,"vol10dPct":2.14,"action":"hold","reason":"cooling down, 5 day(s) left","position":"cash","cooldownLeft":5,"paperEquity":9182.51}
+{"date":"2026-11-26","close":60495.57,"dailyReturnPct":0.19,"vol10dPct":2.16,"action":"hold","reason":"cooling down, 4 day(s) left","position":"cash","cooldownLeft":4,"paperEquity":9182.51}
+{"date":"2026-11-27","close":59858.49,"dailyReturnPct":-1.05,"vol10dPct":2.15,"action":"hold","reason":"cooling down, 3 day(s) left","position":"cash","cooldownLeft":3,"paperEquity":9182.51}
+{"date":"2026-11-28","close":59315.85,"dailyReturnPct":-0.91,"vol10dPct":2.03,"action":"hold","reason":"cooling down, 2 day(s) left","position":"cash","cooldownLeft":2,"paperEquity":9182.51}
