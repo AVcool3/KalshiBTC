@@ -46,3 +46,4 @@
 {"date":"2026-11-26","close":60495.57,"dailyReturnPct":0.19,"vol10dPct":2.16,"action":"hold","reason":"cooling down, 4 day(s) left","position":"cash","cooldownLeft":4,"paperEquity":9182.51}
 {"date":"2026-11-27","close":59858.49,"dailyReturnPct":-1.05,"vol10dPct":2.15,"action":"hold","reason":"cooling down, 3 day(s) left","position":"cash","cooldownLeft":3,"paperEquity":9182.51}
 {"date":"2026-11-28","close":59315.85,"dailyReturnPct":-0.91,"vol10dPct":2.03,"action":"hold","reason":"cooling down, 2 day(s) left","position":"cash","cooldownLeft":2,"paperEquity":9182.51}
+{"date":"2026-11-29","close":59938.8,"dailyReturnPct":1.05,"vol10dPct":2.05,"action":"hold","reason":"cooling down, 1 day(s) left","position":"cash","cooldownLeft":1,"paperEquity":9182.51}
