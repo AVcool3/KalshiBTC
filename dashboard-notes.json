@@ -296,5 +296,9 @@
   "family": "drawdown",
   "note": "Re-enter only above the 20-day average. No improvement: the trip line matters, not the re-entry.",
   "mark": "lead"
+ },
+ "Up-Day Share 30d 55/45": {
+  "family": "momentum",
+  "note": "Trend measured by how many days closed up, not how far. Counts days so one giant candle can't fool it, but crash days cluster inside otherwise-green months."
  }
 }
