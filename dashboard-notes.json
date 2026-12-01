@@ -300,5 +300,9 @@
  "Up-Day Share 30d 55/45": {
   "family": "momentum",
   "note": "Trend measured by how many days closed up, not how far. Counts days so one giant candle can't fool it, but crash days cluster inside otherwise-green months."
+ },
+ "KAMA Trend 10/2/30 2% band": {
+  "family": "trend",
+  "note": "Kaufman's adaptive average: fast in clean trends, slow in chop, with a 2% band to avoid whipsaw. Adapting the speed doesn't create foresight about crash days."
  }
 }
