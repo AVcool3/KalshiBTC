@@ -304,5 +304,9 @@
  "KAMA Trend 10/2/30 2% band": {
   "family": "trend",
   "note": "Kaufman's adaptive average: fast in clean trends, slow in chop, with a 2% band to avoid whipsaw. Adapting the speed doesn't create foresight about crash days."
+ },
+ "RSI Regime 14d 55/45": {
+  "family": "momentum",
+  "note": "RSI used as a trend gauge (hold above 55, leave at 45) instead of a dip meter. Reacts to big down days but recovers slowly, so it misses rebounds."
  }
 }
