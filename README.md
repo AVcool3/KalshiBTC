@@ -4,9 +4,7 @@ Two automated systems live in this repo:
 
 1. **Daily Strategy Lab** — every day, Claude invents ONE new BTC trading
    strategy, backtests it against ~2 years of real daily price data, and
-   commits the strategy + its results to this repo automatically.
-2. **GitHub Auto-Committer** — a GitHub Actions workflow that logs the live
-   BTC price every hour and commits the update.
+   commits the strategy + its results to this repo automatically
 
 ## Daily Strategy Lab
 
