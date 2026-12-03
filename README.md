@@ -1,4 +1,4 @@
-# KalshiBTC — Daily Strategy Lab + Auto-Committer
+# KalshiBTC — Daily Strategy Lab 
 
 Two automated systems live in this repo:
 
