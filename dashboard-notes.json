@@ -308,5 +308,9 @@
  "RSI Regime 14d 55/45": {
   "family": "momentum",
   "note": "RSI used as a trend gauge (hold above 55, leave at 45) instead of a dip meter. Reacts to big down days but recovers slowly, so it misses rebounds."
+ },
+ "Participation Trend 50d + vol 20/60": {
+  "family": "volume",
+  "note": "Price above its 50-day line, but only buy when 20-day volume beats 60-day volume. Volume also surges in panics, so rising volume is not purely bullish."
  }
 }
