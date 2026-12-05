@@ -316,5 +316,9 @@
  "Vol Expansion Alarm 14d 1.25x": {
   "family": "vol",
   "note": "Invested by default; leave when 14-day volatility is up 25% on two weeks ago. Beat holding on the window but won only 1 of 5 eras and ranks near the bottom of the luck check: rallies expand volatility too, and the alarm sells them."
+ },
+ "MA Ribbon Stack 10/20/50": {
+  "family": "trend",
+  "note": "Buy when the 10/20/50-day averages are stacked in order, leave when the 10-day drops under the 50-day. A stricter test of trend, but late on both entries and exits."
  }
 }
