@@ -320,5 +320,9 @@
  "MA Ribbon Stack 10/20/50": {
   "family": "trend",
   "note": "Buy when the 10/20/50-day averages are stacked in order, leave when the 10-day drops under the 50-day. A stricter test of trend, but late on both entries and exits."
+ },
+ "Momentum Acceleration 14d/7d": {
+  "family": "momentum",
+  "note": "Buy when the 14-day return is positive and speeding up versus a week ago, leave when it turns negative. 39 round-trips of fees, 1 of 5 eras beaten, low on the luck check: acceleration is a difference of two noisy returns."
  }
 }
