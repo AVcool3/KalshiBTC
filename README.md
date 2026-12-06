@@ -1,10 +1,14 @@
 # KalshiBTC — Daily Strategy Lab 
 
-Two automated systems live in this repo:
+Automated systems that live in this repo:
 
-1. **Daily Strategy Lab** — every day, Claude invents ONE new BTC trading
-   strategy, backtests it against ~2 years of real daily price data, and
-   commits the strategy + its results to this repo automatically
+1. **Daily Strategy Lab** — every day, Claude invents a new BTC trading
+   strategy (or several on busy days), backtests it against ~2 years of real
+   daily price data, and commits the strategy + its results to this repo
+2. **Hourly price auto-committer** — logs the BTC price every hour
+3. **Paper trader** — a pretend-money, daily circuit-breaker trader (`live/`,
+   run by `.github/workflows/breaker-daily.yml`); it never places real orders
+4. **Dashboard and Excel exports** — see "Dashboard and exports" below
 
 ## Daily Strategy Lab
 
@@ -37,6 +41,22 @@ Try any strategy yourself (needs Node 18+, no npm installs):
 ```bash
 node backtest/run.js strategies/2026-09-17-sma-crossover.js
 ```
+
+## Dashboard and exports
+
+| File | What it does |
+| --- | --- |
+| `dashboard.html` | A single-file React dashboard (React 18 + Babel from a CDN, no build step): risk/return scatter, a five-era grid, a "luck check" against random-alarm controls, edge-over-hold bars, and a sortable table of every strategy. Open it in a browser or publish it as an artifact. The comments in the file explain each component. |
+| `backtest/build-dashboard.js` | Regenerates the `DATA` block inside `dashboard.html` from `RESULTS.md`, re-runs every strategy on five fixed BTC eras, and runs the luck check: `node backtest/build-dashboard.js` |
+| `dashboard-notes.json` | The hand-written family and one-line note shown for each strategy. Add a line here for every new strategy (the builder stops and tells you if one is missing). |
+| `backtest/run-capture.js` | The luck check itself: scores rules by how much of buy & hold's rises they keep versus how much of its falls they take, and ranks them against random-alarm controls. |
+| `exports/*.xlsx` | Excel workbooks (price history, strategy results on five eras, paper-trader journal), built by `python3 backtest/build-workbooks.py` (needs `openpyxl`). |
+
+Reading the results honestly: the original champion (Circuit Breaker Hold) did
+not hold up against luck on coins it was never tuned on. The best-supported
+family so far is the drawdown breaker (sell when price falls far enough below
+its 30-day peak, wait out a fixed clock). Even that is suggestive, not proven,
+and no rule here is trading advice.
 
 ## Hourly price auto-committer
 
