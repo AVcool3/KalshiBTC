@@ -324,5 +324,13 @@
  "Momentum Acceleration 14d/7d": {
   "family": "momentum",
   "note": "Buy when the 14-day return is positive and speeding up versus a week ago, leave when it turns negative. 39 round-trips of fees, 1 of 5 eras beaten, low on the luck check: acceleration is a difference of two noisy returns."
+ },
+ "Bollinger Trim 20d/2sd": {
+  "family": "mean-rev",
+  "note": "Invested by default; sell when the close is above the upper Bollinger band, buy back at the 20-day average. Sells strength and loses (1 of 5 eras beaten, deep drawdown): strong trends ride the band."
+ },
+ "Hull MA Slope 30d/3d": {
+  "family": "trend",
+  "note": "Trade the direction of Hull's low-lag average. Cutting lag didn't cut whipsaw: 22 round-trips of fees, 1 of 5 eras beaten, low on the luck check."
  }
 }
