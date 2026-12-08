@@ -1,10 +1,10 @@
 /**
  * =============================================================================
- * Auto-Commit Data Script
+ * BTC Price Log Script
  * =============================================================================
- * This is the script the GitHub Action (.github/workflows/autocommit.yml)
+ * This is the script the GitHub Action (.github/workflows/price-log.yml)
  * runs on every scheduled tick. Its ONLY job is to change a file in the repo;
- * the workflow then commits + pushes whatever changed.
+ * the workflow then saves whatever changed.
  *
  * Right now it:
  *   1. Fetches the current Bitcoin spot price from Coinbase's public API
@@ -18,7 +18,7 @@
  *   - Want the file somewhere else? Change LOG_FILE.
  *   - Want to cap the file size? Change MAX_ENTRIES.
  *
- * You can also test it locally with:  node scripts/autocommit.js
+ * You can also test it locally with:  node scripts/log-price.js
  * =============================================================================
  */
 
@@ -121,6 +121,6 @@ async function main() {
 // Run main() and make sure any error fails the process (exit code 1),
 // which in turn makes the GitHub Action run show as failed.
 main().catch((err) => {
-  console.error("Auto-commit script failed:", err);
+  console.error("Price log script failed:", err);
   process.exit(1);
 });

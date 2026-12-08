@@ -1,20 +1,21 @@
 # =============================================================================
-# GitHub Auto-Committer Workflow
+# Hourly BTC Price Log Workflow
 # =============================================================================
 # This workflow runs on a schedule (and can also be triggered manually).
 # Each run it:
 #   1. Checks out the repo
-#   2. Runs scripts/autocommit.js  (fetches the current BTC price and appends
+#   2. Skips the rest of the run on a rest day (see scripts/off-day.js)
+#   3. Runs scripts/log-price.js  (fetches the current BTC price and appends
 #      it to data/btc-price-log.json)
-#   3. Commits and pushes the change back to the repo automatically
+#   4. Saves the updated file back to the repo
 #
 # HOW TO CHANGE THINGS:
 #   - Change how often it runs  -> edit the `cron` line below
-#   - Change WHAT gets updated  -> edit scripts/autocommit.js
+#   - Change WHAT gets updated  -> edit scripts/log-price.js
 #   - Change the commit message -> edit the `git commit -m` line at the bottom
 # =============================================================================
 
-name: Auto Commit BTC Price
+name: Log BTC Price
 
 on:
   # `schedule` makes GitHub run this automatically.
@@ -38,7 +39,7 @@ permissions:
   contents: write
 
 jobs:
-  autocommit:
+  price-log:
     runs-on: ubuntu-latest
 
     steps:
@@ -52,25 +53,27 @@ jobs:
         with:
           node-version: "20" # LTS version; bump this if you upgrade later
 
+      # --- Step 2b: Rest days -----------------------------------------------
+      # scripts/off-day.js says whether today (UTC) is a rest day. Manual runs
+      # (the "Run workflow" button) always go ahead.
+      - name: Check for a rest day
+        id: rest
+        run: echo "off=$(node scripts/off-day.js)" >> "$GITHUB_OUTPUT"
+
       # --- Step 3: Run the script that updates the data file ----------------
       # This is where the actual "work" happens. Swap this script out (or add
-      # more `run:` lines) if you want the auto-committer to do something else.
+      # more `run:` lines) if you want this job to log something else.
       - name: Fetch BTC price and update log
-        run: node scripts/autocommit.js
+        if: github.event_name == 'workflow_dispatch' || steps.rest.outputs.off != 'true'
+        run: node scripts/log-price.js
 
       # --- Step 4: Commit and push the changes ------------------------------
-      # We configure the commit identity, then only commit if the script
+      # We configure the commit identity (the account's GitHub noreply address,
+      # which keeps the real email private), then only commit if the script
       # actually changed something (otherwise `git commit` would fail on an
       # empty change set).
-      #
-      # WHY THE IDENTITY MATTERS: GitHub only draws a commit on your profile's
-      # contribution graph when its author email is connected to your account.
-      # A bot email ("github-actions[bot]") is not, so those commits never
-      # showed up. We use the account's own GitHub-provided noreply address
-      # (<account id>+<username>@users.noreply.github.com), which always counts
-      # and keeps your real email private. To use another account, change the
-      # two config lines below.
       - name: Commit and push if there are changes
+        if: github.event_name == 'workflow_dispatch' || steps.rest.outputs.off != 'true'
         run: |
           # Identity that will show up as the commit author on GitHub
           git config user.name "AVcool3"
@@ -84,6 +87,6 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to commit this run."
           else
-            git commit -m "chore: auto-update BTC price log [skip ci]"
+            git commit -m "data: log BTC price [skip ci]"
             git push
           fi

@@ -239,7 +239,7 @@ for i, r in enumerate(log, start=2):
         wl.cell(row=i, column=3, value=f"=B{i}/B{i-1}-1").number_format = PCT
 style_body(wl, 2, 1 + len(log), 3)
 wl.freeze_panes = "A2"
-put(wl, "E1", "Spot price snapshots written by the repo's auto-committer (data/btc-price-log.json). "
+put(wl, "E1", "Spot price snapshots logged hourly by a scheduled workflow (data/btc-price-log.json). "
               "Entries are irregular early on (runs were skipped some days), roughly hourly later.", italic=True)
 print(f"price log: {len(log)} entries {log[0]['timestamp']} -> {log[-1]['timestamp']}")
 
