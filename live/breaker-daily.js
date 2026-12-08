@@ -90,21 +90,33 @@ async function main() {
   }
 
   const candles = await fetchRecentCandles();
-  const today = candles[candles.length - 1];      // latest COMPLETED day
-  const yesterday = candles[candles.length - 2];
+  const lastIdx = candles.length - 1;
 
-  // Idempotence: if we already decided on this candle, do nothing.
-  if (state.lastDecisionDate === today.date) {
-    console.log(`already decided for ${today.date} - nothing to do`);
+  // Which completed days still need a decision? Normally just the latest one, but
+  // after a skipped day (a rest day or an outage) this catches up in order so the
+  // cooldown clock and the journal stay correct. First ever run: latest day only.
+  const todo = [];
+  for (let i = 1; i <= lastIdx; i++) {
+    if (state.lastDecisionDate === null ? i === lastIdx : candles[i].date > state.lastDecisionDate) todo.push(i);
+  }
+  // Idempotence: if every completed day is already decided, do nothing.
+  if (todo.length === 0) {
+    console.log(`already decided for ${candles[lastIdx].date} - nothing to do`);
     return;
   }
+  for (const i of todo) decideDay(state, candles, i);
+}
 
+/** One day's decision (paper). Mutates and saves `state`, appends to the journal. */
+function decideDay(state, candles, i) {
+  const today = candles[i];          // the day being decided
+  const yesterday = candles[i - 1];
   const dailyReturn = (today.close - yesterday.close) / yesterday.close;
 
   // 10-day realized volatility (stddev of daily returns) for the macro gate.
   const rets = [];
-  for (let i = candles.length - VOL_DAYS; i < candles.length; i++) {
-    rets.push((candles[i].close - candles[i - 1].close) / candles[i - 1].close);
+  for (let k = i - VOL_DAYS + 1; k <= i; k++) {
+    rets.push((candles[k].close - candles[k - 1].close) / candles[k - 1].close);
   }
   const mean = rets.reduce((a, b) => a + b, 0) / rets.length;
   const vol = Math.sqrt(rets.reduce((a, b) => a + (b - mean) ** 2, 0) / rets.length);

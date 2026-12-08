@@ -1,8 +1,12 @@
 # =============================================================================
 # Circuit Breaker Hold - daily paper-trading run
 # =============================================================================
-# Runs once a day shortly after the UTC close, makes the strategy's one daily
-# decision (live/breaker-daily.js), and commits the updated state + journal.
+# Runs once a day shortly after the UTC close and makes the daily paper decisions:
+#   - live/breaker-daily.js   the original Circuit Breaker Hold (macro-gated)
+#   - live/drawdown-daily.js  the drawdown-breaker family (15%, 10%, 2-of-3 vote)
+# then saves the updated state + journals.
+# On a rest day (scripts/off-day.js) it does nothing; both runners catch up on
+# the skipped day in order the next time, so no decision is lost.
 # Currently PAPER MODE ONLY: fake $10,000, real prices, zero risk.
 # The script itself refuses to run in any other mode until a real executor
 # is built and tested, so this workflow cannot touch a real account.
@@ -30,19 +34,28 @@ jobs:
         with:
           node-version: "20"
 
+      - name: Check for a rest day
+        id: rest
+        run: echo "off=$(node scripts/off-day.js)" >> "$GITHUB_OUTPUT"
+
       - name: Make the daily decision (paper mode)
+        if: github.event_name == 'workflow_dispatch' || steps.rest.outputs.off != 'true'
         run: node live/breaker-daily.js
 
-      - name: Commit state and journal
+      - name: Make the drawdown-breaker decisions (paper mode)
+        if: github.event_name == 'workflow_dispatch' || steps.rest.outputs.off != 'true'
+        run: node live/drawdown-daily.js
+
+      - name: Save state and journals
+        if: github.event_name == 'workflow_dispatch' || steps.rest.outputs.off != 'true'
         run: |
-          # Author the commit as the account owner (GitHub noreply address) so it
-          # counts on the profile contribution graph; a bot email would not.
+          # Commit identity: the account's GitHub noreply address.
           git config user.name "AVcool3"
           git config user.email "113698786+AVcool3@users.noreply.github.com"
-          git add live/state.json live/journal.jsonl
+          git add live/state.json live/journal.jsonl live/drawdown-state.json live/drawdown-journal.jsonl
           if git diff --cached --quiet; then
             echo "No decision change to commit."
           else
-            git commit -m "paper: daily breaker decision [skip ci]"
+            git commit -m "paper: daily breaker decisions [skip ci]"
             git push
           fi
