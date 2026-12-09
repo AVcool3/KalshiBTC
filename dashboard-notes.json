@@ -336,5 +336,9 @@
  "Aroon 25d 70/30": {
   "family": "trend",
   "note": "Chande's Aroon: trend read from how recently the 25-day high and low were set. Beat holding in 3 of 5 eras and had a shallow drawdown, but sits at only the 36th percentile of the luck check; late entries after V-shaped rebounds."
+ },
+ "Supertrend 10/3": {
+  "family": "trend",
+  "note": "ATR-band trend line that flips on a cross. Scores 96th on the luck check but beat holding in only 2 of 5 eras; with 84 rules tried, a few high scores are expected by chance, so this is a flag to re-test, not a find."
  }
 }
