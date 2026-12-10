@@ -340,5 +340,37 @@
  "Supertrend 10/3": {
   "family": "trend",
   "note": "ATR-band trend line that flips on a cross. Scores 96th on the luck check but beat holding in only 2 of 5 eras; with 84 rules tried, a few high scores are expected by chance, so this is a flag to re-test, not a find."
+ },
+ "Engulfing Candles": {
+  "family": "pattern",
+  "note": "Two-candle reversal pattern. 32 round-trips at 31% winners, and it lost 71% in 2020-22. Pattern signals fire too often to pay for the fees, and beat holding only in the latest era."
+ },
+ "MFI Bounce 14d 20/55": {
+  "family": "mean-rev",
+  "note": "Volume-weighted RSI: buy at 20, sell at 55. Only 4 trades (all winners) and -8% vs -52% on the window, but it lost 67% in 2020-22 waiting for oversold and beat holding in 1 of 5 eras: too few trades to trust."
+ },
+ "Fractal Breakout": {
+  "family": "breakout",
+  "note": "Breakout of the latest confirmed swing high, exit on the swing low. Made +1341% in 2017-19 but beat holding in only 2 of 5 eras and sits at the 52nd percentile of the luck check."
+ },
+ "Heikin-Ashi Trend 2-in-a-row": {
+  "family": "trend",
+  "note": "Trend on smoothed candles. The worst of the day: 56 round-trips at 29% winners, a loss bigger than holding on the window, 0 of 5 eras beaten, 0th percentile on the luck check."
+ },
+ "TRIX 15d": {
+  "family": "momentum",
+  "note": "Zero-cross of a triple-smoothed EMA. 10 trades, -14% vs -52% on the window, 3 of 5 eras beaten and 90th percentile on the luck check, but very smooth means late: it gave up most of 2023-24's rally."
+ },
+ "Vortex 14d": {
+  "family": "trend",
+  "note": "Upward vs downward movement lines with no dead band: 43 round-trips at 30% winners, 2 of 5 eras beaten, 19th percentile. Fees on constant crossings."
+ },
+ "Volume-Weighted Up-Day Share 30d 55/45": {
+  "family": "volume",
+  "note": "Volume-weighted version of Up-Day Share. 2 of 5 eras beaten and 88th percentile on the luck check, about the same as the plain day-count version: weighting by volume added nothing visible."
+ },
+ "Supertrend/Aroon/Breaker Vote 2-of-3": {
+  "family": "combo",
+  "note": "Mixed-design vote of the 15% drawdown breaker, Supertrend and Aroon. -1% vs -52% on the window with a -24% drawdown, 3 of 5 eras beaten and 98th on the luck check, the highest of the day. One of 92 rules, and its members were picked from the board: a flag to re-test, not proof."
  }
 }
