@@ -61,6 +61,12 @@ family so far is the drawdown breaker (sell when price falls far enough below
 its 30-day peak, wait out a fixed clock). Even that is suggestive, not proven,
 and no rule here is trading advice.
 
+A caution on the scoreboard itself: with around 90 rules tried, several will
+land above the 95th percentile of the luck check by chance alone, and the
+rules that did best were mostly chosen *because* they did well on this data.
+The paper traders in `live/` are the honest test, since they trade days the
+rules were never tuned on.
+
 ## Hourly price log
 
 ```
