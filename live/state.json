@@ -1,8 +1,8 @@
 {
   "mode": "paper",
   "position": "cash",
-  "cooldownLeft": 6,
+  "cooldownLeft": 10,
   "paperCash": 8026.749415665179,
   "paperBtc": 0,
-  "lastDecisionDate": "2026-12-09"
+  "lastDecisionDate": "2026-12-10"
 }
