@@ -372,5 +372,13 @@
  "Supertrend/Aroon/Breaker Vote 2-of-3": {
   "family": "combo",
   "note": "Mixed-design vote of the 15% drawdown breaker, Supertrend and Aroon. -1% vs -52% on the window with a -24% drawdown, 3 of 5 eras beaten and 98th on the luck check, the highest of the day. One of 92 rules, and its members were picked from the board: a flag to re-test, not proof."
+ },
+ "Range Midpoint 50d 2% band": {
+  "family": "trend",
+  "note": "Middle of the 50-day high-low range with a 2% band. The only rule of the week to make money on the window (+14% vs -53%), but 2 of 5 eras beaten and a 49th-percentile luck score: it avoided the fall, it did not show edge."
+ },
+ "TRIX + Volume Share Agreement": {
+  "family": "combo",
+  "note": "Invested only when TRIX and the volume-weighted up-day share agree. 95th percentile on the luck check but only 2 of 5 eras beaten, and both members were chosen for scoring well on this data, so this tests agreement, not the pair out of sample."
  }
 }
