@@ -380,5 +380,9 @@
  "TRIX + Volume Share Agreement": {
   "family": "combo",
   "note": "Invested only when TRIX and the volume-weighted up-day share agree. 95th percentile on the luck check but only 2 of 5 eras beaten, and both members were chosen for scoring well on this data, so this tests agreement, not the pair out of sample."
+ },
+ "Skip-Week Momentum 60/7": {
+  "family": "momentum",
+  "note": "Momentum from 60 to 7 days ago, ignoring the latest week. Blind to the week where crashes happen: -50% drawdown, 2 of 5 eras beaten, 52nd percentile on the luck check."
  }
 }
