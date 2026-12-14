@@ -384,5 +384,9 @@
  "Skip-Week Momentum 60/7": {
   "family": "momentum",
   "note": "Momentum from 60 to 7 days ago, ignoring the latest week. Blind to the week where crashes happen: -50% drawdown, 2 of 5 eras beaten, 52nd percentile on the luck check."
+ },
+ "Force Index 13d": {
+  "family": "volume",
+  "note": "Elder's price-change-times-volume EMA with no dead band around zero: 41 round-trips at 22% winners and a -57% drawdown. Barely beat holding on the window, 2 of 5 eras beaten, 18th percentile on the luck check."
  }
 }
