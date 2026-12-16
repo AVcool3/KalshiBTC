@@ -19,3 +19,9 @@
 {"date":"2026-12-13","variant":"dd15","close":47568.4,"action":"hold","position":"cash","dropFrom30dPeakPct":-27.17,"paperEquity":10000}
 {"date":"2026-12-13","variant":"dd10","close":47568.4,"action":"hold","position":"cash","dropFrom30dPeakPct":-27.17,"paperEquity":10000}
 {"date":"2026-12-13","variant":"vote","close":47568.4,"action":"hold","position":"cash","dropFrom30dPeakPct":-27.17,"paperEquity":10000}
+{"date":"2026-12-14","variant":"dd15","close":45702.56,"action":"hold","position":"cash","dropFrom30dPeakPct":-30.03,"paperEquity":10000}
+{"date":"2026-12-15","variant":"dd15","close":44237.8,"action":"hold","position":"cash","dropFrom30dPeakPct":-31.81,"paperEquity":10000}
+{"date":"2026-12-14","variant":"dd10","close":45702.56,"action":"hold","position":"cash","dropFrom30dPeakPct":-30.03,"paperEquity":10000}
+{"date":"2026-12-15","variant":"dd10","close":44237.8,"action":"hold","position":"cash","dropFrom30dPeakPct":-31.81,"paperEquity":10000}
+{"date":"2026-12-14","variant":"vote","close":45702.56,"action":"hold","position":"cash","dropFrom30dPeakPct":-30.03,"paperEquity":10000}
+{"date":"2026-12-15","variant":"vote","close":44237.8,"action":"hold","position":"cash","dropFrom30dPeakPct":-31.81,"paperEquity":10000}
