@@ -392,5 +392,9 @@
  "Anchored VWAP 90d low 2% band": {
   "family": "trend",
   "note": "Volume-weighted average cost of everyone who bought since the 90-day low, with a 2% band. 16 round-trips at 19% winners and a -61% drawdown; 2 of 5 eras beaten and 52nd percentile on the luck check."
+ },
+ "Elder Ray 13d": {
+  "family": "mean-rev",
+  "note": "Elder's bull/bear power around a 13-day EMA. I expected it to sit through slides waiting for a rally to sell; instead it made 38 round-trips at 29% winners. -45% vs -55% on the window, 2 of 5 eras beaten, 9th percentile on the luck check."
  }
 }
