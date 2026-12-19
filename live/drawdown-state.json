@@ -6,19 +6,19 @@
       "position": "cash",
       "cash": 10000,
       "btc": 0,
-      "lastDate": "2026-12-16"
+      "lastDate": "2026-12-18"
     },
     "dd10": {
       "position": "cash",
       "cash": 10000,
       "btc": 0,
-      "lastDate": "2026-12-16"
+      "lastDate": "2026-12-18"
     },
     "vote": {
       "position": "cash",
       "cash": 10000,
       "btc": 0,
-      "lastDate": "2026-12-16"
+      "lastDate": "2026-12-18"
     }
   }
 }
