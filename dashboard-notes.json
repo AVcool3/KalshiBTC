@@ -396,5 +396,15 @@
  "Elder Ray 13d": {
   "family": "mean-rev",
   "note": "Elder's bull/bear power around a 13-day EMA. I expected it to sit through slides waiting for a rally to sell; instead it made 38 round-trips at 29% winners. -45% vs -55% on the window, 2 of 5 eras beaten, 9th percentile on the luck check."
+ },
+ "Drawdown Breaker 20%/45d + 15d clock": {
+  "family": "drawdown",
+  "mark": "lead",
+  "note": "Looser neighbor of the drawdown breaker (20% below the 45-day peak, 15-day clock). Luck score stays high (99th), so the family is not a narrow peak on that metric, but it lost 31% on the window and beat holding only in the current down era (+22% vs +130% in 2020-22)."
+ },
+ "Drawdown Breaker 12%/20d + 5d clock": {
+  "family": "drawdown",
+  "mark": "lead",
+  "note": "Tighter, faster neighbor (12% below the 20-day peak, 5-day clock). 98th percentile on the luck check and -9% vs -52% on the window, but it beat holding in only 1 of 5 eras: the family keeps its luck score across settings by giving up the rallies."
  }
 }
