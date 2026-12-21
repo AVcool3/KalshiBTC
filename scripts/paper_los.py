@@ -27,7 +27,6 @@ from statistics import NormalDist
 
 import requests
 
-from kbt.auth import KalshiSigner
 from kbt.kalshi import KalshiClient, parse_market
 
 N = NormalDist()
@@ -52,7 +51,9 @@ def log(entry):
 
 class Paper:
     def __init__(self):
-        self.client = KalshiClient(signer=KalshiSigner.from_env(), cache_dir=None)
+        # public market data only — never signed, so a stray key in the
+        # container env can't break (or authenticate) anything
+        self.client = KalshiClient(signer=None, cache_dir=None)
         self.spot_hist: dict[int, float] = {}
 
     def spot(self):
