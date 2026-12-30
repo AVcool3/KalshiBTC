@@ -74,3 +74,5 @@
 {"date":"2026-12-25","close":49873.28,"dailyReturnPct":1.41,"vol10dPct":2.89,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":8843.42}
 {"date":"2026-12-26","close":49303.86,"dailyReturnPct":-1.14,"vol10dPct":2.93,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":8742.45}
 {"date":"2026-12-27","close":49249.08,"dailyReturnPct":-0.11,"vol10dPct":2.95,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":8732.74}
+{"date":"2026-12-28","close":48964.52,"dailyReturnPct":-0.58,"vol10dPct":2.96,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":8682.28}
+{"date":"2026-12-29","close":48029.25,"dailyReturnPct":-1.91,"vol10dPct":2.95,"action":"hold","reason":"holding - no alarm","position":"btc","cooldownLeft":0,"paperEquity":8516.44}
